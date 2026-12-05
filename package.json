@@ -1,0 +1,75 @@
+{
+  "name": "gb-disco",
+  "version": "1.0.0",
+  "description": "GB Disco - use o Telegram como uma unidade de disco no Windows (uso pessoal, chave própria)",
+  "main": "main.js",
+  "author": "GBVILLE",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/test-sync.js && node test/test-pastas.js && node test/test-login-cache.js && node test/test-icones.js && node test/test-drive.js",
+    "dist": "node build/limpar-dist.js && electron-builder --win nsis portable && node build/limpar-dist.js"
+  },
+  "build": {
+    "appId": "br.com.gbville.disco",
+    "productName": "GB Disco",
+    "copyright": "Baseado em Xerife TeleDisco (Xerife Tech) - adaptado por GBVILLE",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "renderer/**",
+      "assets/**"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor",
+        "to": "vendor",
+        "filter": [
+          "rclone.exe",
+          "winfsp.msi",
+          "LICENSE*"
+        ]
+      }
+    ],
+    "compression": "maximum",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "include": "build/installer.nsh",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GB Disco",
+      "artifactName": "GB-Disco-${version}-instalador.${ext}"
+    },
+    "portable": {
+      "artifactName": "GB-Disco-${version}-portatil.${ext}"
+    }
+  },
+  "dependencies": {
+    "big-integer": "^1.6.52",
+    "qrcode": "^1.5.4",
+    "telegram": "^2.26.22"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GBVILLE/gb-disco.git"
+  }
+}

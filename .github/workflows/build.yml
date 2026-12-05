@@ -1,0 +1,52 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Dependencias
+        run: npm ci
+
+      - name: Baixar rclone e WinFsp (fontes oficiais)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force vendor | Out-Null
+          Invoke-WebRequest -Uri "https://downloads.rclone.org/rclone-current-windows-amd64.zip" -OutFile "$env:RUNNER_TEMP\rclone.zip"
+          Expand-Archive "$env:RUNNER_TEMP\rclone.zip" "$env:RUNNER_TEMP\rclone" -Force
+          Copy-Item (Get-ChildItem "$env:RUNNER_TEMP\rclone" -Recurse -Filter rclone.exe | Select-Object -First 1).FullName "vendor\rclone.exe"
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/winfsp/winfsp/releases/latest" -Headers @{ "User-Agent" = "gb-disco-ci" }
+          $msi = $rel.assets | Where-Object { $_.name -like "*.msi" } | Select-Object -First 1
+          Invoke-WebRequest -Uri $msi.browser_download_url -OutFile "vendor\winfsp.msi"
+          Write-Host ("rclone.exe sha256: " + (Get-FileHash vendor\rclone.exe -Algorithm SHA256).Hash)
+          Write-Host ("winfsp.msi sha256: " + (Get-FileHash vendor\winfsp.msi -Algorithm SHA256).Hash)
+
+      - name: Instalar WinFsp (silencioso)
+        shell: pwsh
+        run: Start-Process msiexec.exe -ArgumentList "/i","vendor\winfsp.msi","/quiet","/norestart" -Wait
+
+      - name: Testes
+        run: npm test
+
+      - name: Build (instalador + portatil)
+        run: npm run dist
+
+      - name: Hashes SHA-256
+        shell: pwsh
+        run: Get-FileHash dist\*.exe -Algorithm SHA256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gb-disco
+          path: dist/*.exe
+          if-no-files-found: error
