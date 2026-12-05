@@ -18,6 +18,9 @@ jobs:
       - name: Dependencias
         run: npm ci
 
+      - name: Baixar binario do Electron
+        run: node node_modules/electron/install.js
+
       - name: Baixar rclone e WinFsp (fontes oficiais)
         shell: pwsh
         run: |
