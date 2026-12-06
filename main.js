@@ -11,6 +11,12 @@ const { checarAtualizacao, baixarInstalador } = require('./src/atualizador');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
+// App local e leve: software rendering evita tela branca/“Não respondendo” em drivers GPU instáveis.
+app.disableHardwareAcceleration();
+
+process.on('uncaughtException', (e) => { try { registrar('ERRO FATAL (uncaughtException): ' + (e.stack || e.message)); } catch {} try { dialog.showErrorBox('GBVILLE | Archive — erro fatal', e.message || String(e)); } catch {} process.exit(1); });
+process.on('unhandledRejection', (e) => { try { registrar('ERRO FATAL (unhandledRejection): ' + ((e && (e.stack || e.message)) || String(e))); } catch {} });
+
 // Versão portátil: guarda tudo ao lado do .exe
 const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
 const dataDir = portableDir ? path.join(portableDir, 'GBVILLE-Archive-dados') : path.join(app.getPath('userData'), 'dados');
@@ -71,9 +77,10 @@ function createWindow() {
     title: 'GBVILLE | Archive 📂',
     icon: iconPath,
     autoHideMenuBar: true,
-    show: !process.argv.includes('--oculto'),
+    show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
+  win.once('ready-to-show', () => { if (!process.argv.includes('--oculto')) win.show(); });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
@@ -229,11 +236,12 @@ async function criarOuVerificarPastasPadrao() {
     const desktop = path.join(dir, 'desktop.ini');
     const item = { nome, criado: false, desktopIni: false, atributos: [], pulado: false, erro: null };
     try {
-      const existia = fs.existsSync(dir);
+      let existia = false;
+      try { await fs.promises.access(dir); existia = true; } catch {}
       await fs.promises.mkdir(dir, { recursive: true });
       item.criado = !existia;
-      if (fs.existsSync(desktop)) {
-        item.pulado = true;
+      try { await fs.promises.access(desktop); item.pulado = true; } catch {}
+      if (item.pulado) {
       } else {
         const conteudo = [
           '[.ShellClassInfo]',
