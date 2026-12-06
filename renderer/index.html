@@ -193,6 +193,20 @@
       <div class="acoes"><button class="prim" id="btSalvarOpc">Salvar</button><button class="sec" id="btLimparPrevias">Limpar cache de carregamento</button></div>
     </div>
     <div class="cartao">
+      <h2>Espaço em disco</h2>
+      <p class="dica">Mostra quanto cada parte do app ocupa no seu disco — o cache enche rápido quando arquivos passam pela unidade — e limpa com um clique. Só apaga cópias locais descartáveis; nada do que está no Telegram é tocado.</p>
+      <div class="acoes"><button class="sec" id="btAnalisarDisco">Analisar espaço</button></div>
+      <div id="espacoDrives" class="espaco-drives"></div>
+      <div id="espacoLista" class="espaco-lista"><p class="vazio">Clique em “Analisar espaço” para ver o que está ocupando o disco, do maior para o menor.</p></div>
+      <div class="acoes">
+        <button class="sec" id="btLimparCacheDisco">Limpar cache (rclone)</button>
+        <button class="sec" id="btLimparTempDisco">Limpar temporários (.part)</button>
+        <button class="perigo" id="btLimparTudoDisco">Limpar tudo</button>
+      </div>
+      <p class="dica" id="infoDisco"></p>
+    </div>
+
+    <div class="cartao">
       <h2>Atualizações automáticas</h2>
       <p class="dica">O GBVILLE | Archive 📂 confere ao abrir se existe versão nova no <b>seu</b> repositório e instala sozinho. Precisa de um token só seu, somente leitura, só no repositório <b>Archive</b>:</p>
       <ol class="passos">

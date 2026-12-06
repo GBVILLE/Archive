@@ -38,6 +38,61 @@ function registrar(line) {
   try { fs.appendFileSync(arqRegistro, line + '\r\n'); } catch {}
 }
 
+// ---------- Espaço em disco: análise (estilo WizTree) e limpeza segura ----------
+async function tamanhoPasta(p) {
+  let bytes = 0, arquivos = 0;
+  let entradas;
+  try { entradas = await fs.promises.readdir(p, { withFileTypes: true }); } catch { return { bytes, arquivos }; }
+  for (const e of entradas) {
+    const full = path.join(p, e.name);
+    try {
+      if (e.isDirectory()) { const r = await tamanhoPasta(full); bytes += r.bytes; arquivos += r.arquivos; }
+      else if (e.isFile() || e.isSymbolicLink()) { const st = await fs.promises.stat(full).catch(() => null); if (st) { bytes += st.size; arquivos += 1; } }
+    } catch { /* item sumiu durante a varredura */ }
+  }
+  return { bytes, arquivos };
+}
+
+async function esvaziarPasta(p) {
+  const { bytes, arquivos } = await tamanhoPasta(p);
+  await fs.promises.rm(p, { recursive: true, force: true });
+  await fs.promises.mkdir(p, { recursive: true });
+  return { bytes, arquivos };
+}
+
+async function drivesWindows() {
+  if (process.platform !== 'win32') return [];
+  return new Promise((resolve) => {
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      "Get-CimInstance Win32_LogicalDisk | Where-Object { $_.DriveType -in 3,4 } | Select-Object DeviceID,VolumeName,Size,FreeSpace | ConvertTo-Json -Compress"],
+      { timeout: 20000, windowsHide: true, maxBuffer: 1024 * 1024 }, (err, stdout) => {
+        if (err) return resolve([]);
+        try {
+          const j = JSON.parse(String(stdout).trim() || '[]');
+          const arr = Array.isArray(j) ? j : [j];
+          resolve(arr.filter(Boolean).map((d) => ({ letra: String(d.DeviceID || ''), rotulo: String(d.VolumeName || ''), total: Number(d.Size) || 0, livre: Number(d.FreeSpace) || 0 })));
+        } catch { resolve([]); }
+      });
+  });
+}
+
+// Apaga partes (.part) órfãs de envios interrompidos há mais de 60 min — não mexe em nada do Telegram.
+(async () => {
+  try {
+    const temp = path.join(dataDir, 'temp');
+    const ents = await fs.promises.readdir(temp).catch(() => []);
+    const limite = Date.now() - 60 * 60 * 1000;
+    let apagados = 0;
+    for (const n of ents) {
+      if (!n.endsWith('.part')) continue;
+      const f = path.join(temp, n);
+      const st = await fs.promises.stat(f).catch(() => null);
+      if (st && st.isFile() && st.mtimeMs < limite) { await fs.promises.rm(f, { force: true }).catch(() => {}); apagados += 1; }
+    }
+    if (apagados) registrar(`Inicialização: ${apagados} parte(s) temporária(s) órfã(s) removida(s).`);
+  } catch {}
+})();
+
 function loadConfig() {
   let raw = {};
   try { raw = JSON.parse(fs.readFileSync(configFile, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') registrar('config.json ilegível: ' + e.message); }
@@ -315,6 +370,36 @@ ipcMain.handle('qrIniciar', wrap(() => { engine.startQr().catch((e) => send('err
 ipcMain.handle('qrCancelar', wrap(() => engine.cancelQr()));
 ipcMain.handle('pararReconexao', wrap(() => engine.pararReconexao()));
 ipcMain.handle('limparPrevias', wrap(() => engine.limparPrevias()));
+ipcMain.handle('espacoDisco', wrap(async () => {
+  let entradas = [];
+  try { entradas = await fs.promises.readdir(dataDir, { withFileTypes: true }); } catch {}
+  const itens = [];
+  let total = 0, totalArquivos = 0;
+  for (const e of entradas) {
+    const full = path.join(dataDir, e.name);
+    if (e.isDirectory()) {
+      const r = await tamanhoPasta(full);
+      itens.push({ nome: e.name, ehPasta: true, bytes: r.bytes, arquivos: r.arquivos });
+      total += r.bytes; totalArquivos += r.arquivos;
+    } else {
+      const st = await fs.promises.stat(full).catch(() => null);
+      const b = st ? st.size : 0;
+      itens.push({ nome: e.name, ehPasta: false, bytes: b, arquivos: 1 });
+      total += b; totalArquivos += 1;
+    }
+  }
+  itens.sort((a, b) => b.bytes - a.bytes);
+  return { base: dataDir, itens, total, arquivos: totalArquivos, drives: await drivesWindows() };
+}));
+ipcMain.handle('limparDados', wrap(async (categoria) => {
+  const mapa = { cache: ['cache'], temp: ['temp'], tudo: ['cache', 'temp'] };
+  const alvos = mapa[categoria];
+  if (!alvos) throw new Error('Categoria de limpeza desconhecida.');
+  let liberado = 0, arquivos = 0;
+  for (const a of alvos) { const r = await esvaziarPasta(path.join(dataDir, a)); liberado += r.bytes; arquivos += r.arquivos; }
+  registrar(`Limpeza manual (${alvos.join('+')}): ${(liberado / 1e9).toFixed(2)} GB em ${arquivos} arquivo(s) removidos.`);
+  return { liberado, arquivos };
+}));
 ipcMain.handle('montar', wrap((letter) => doMount(letter)));
 ipcMain.handle('desmontar', wrap(() => engine.unmount()));
 ipcMain.handle('instalarWinfsp', wrap(async () => {

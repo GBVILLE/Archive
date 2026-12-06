@@ -231,6 +231,31 @@ $('btCriarPastasPadrao').onclick = async () => {
 };
 $('btDados').onclick = () => api.abrirDados();
 $('btLimparPrevias').onclick = async () => { if (await chamar($('btLimparPrevias'), 'limparPrevias')) toast('Cache de carregamento limpo.'); };
+
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function espacoCarregar() {
+  const box = $('espacoLista'); const drivesEl = $('espacoDrives');
+  box.innerHTML = '<p class="vazio">Analisando… a primeira varredura pode levar alguns segundos.</p>';
+  const r = await chamar($('btAnalisarDisco'), 'espacoDisco');
+  if (!r) { box.innerHTML = '<p class="vazio">Não consegui analisar agora.</p>'; return; }
+  drivesEl.innerHTML = (r.drives || []).map((d) => {
+    const usado = d.total > 0 ? Math.min(100, Math.max(0, ((d.total - d.livre) / d.total) * 100)) : 0;
+    return `<div class="espaco-drive"><div class="espaco-drive-top"><b>${esc(d.letra)}${d.rotulo ? ' · ' + esc(d.rotulo) : ''}</b><span>${fmt(d.livre)} livres de ${fmt(d.total)}</span></div><div class="espaco-barra"><i style="width:${usado.toFixed(1)}%"></i></div></div>`;
+  }).join('');
+  const max = Math.max(1, ...(r.itens || []).map((i) => i.bytes));
+  box.innerHTML = (r.itens && r.itens.length) ? r.itens.map((i) => `<div class="espaco-row"><span class="espaco-nome">${esc(i.nome)}${i.ehPasta ? '\\' : ''}</span><span class="espaco-arq">${Number(i.arquivos).toLocaleString('pt-BR')} arquivo(s)</span><b class="espaco-tam">${fmt(i.bytes)}</b><div class="espaco-barra mini"><i style="width:${Math.max(2, Math.round((i.bytes / max) * 100))}%"></i></div></div>`).join('') : '<p class="vazio">Pasta de dados vazia — nada gastando disco. 🎉</p>';
+  $('infoDisco').textContent = `Total do app: ${fmt(r.total)} em ${Number(r.arquivos).toLocaleString('pt-BR')} arquivo(s) — ${r.base}`;
+}
+async function espacoLimpar(categoria, botao) {
+  const r = await chamar(botao, 'limparDados', categoria);
+  if (!r) return;
+  toast(`Limpeza concluída: ${fmt(r.liberado)} liberados.`);
+  espacoCarregar();
+}
+$('btAnalisarDisco').onclick = () => espacoCarregar();
+$('btLimparCacheDisco').onclick = (e) => espacoLimpar('cache', e.currentTarget);
+$('btLimparTempDisco').onclick = (e) => espacoLimpar('temp', e.currentTarget);
+$('btLimparTudoDisco').onclick = (e) => espacoLimpar('tudo', e.currentTarget);
 $('btSair').onclick = async () => {
   if (!confirm('Sair da conta? A unidade será desmontada. Os arquivos continuam no canal do Telegram.')) return;
   await chamar($('btSair'), 'sair');

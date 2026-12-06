@@ -189,3 +189,17 @@ button:disabled { opacity: .55; cursor: wait; }
   .passos { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* ---------- Espaço em disco (análise estilo WizTree) ---------- */
+.espaco-drives { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 4px; }
+.espaco-drive-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: .88rem; color: var(--suave); margin-bottom: 5px; }
+.espaco-drive-top b { color: var(--texto); }
+.espaco-barra { height: 8px; border-radius: 99px; background: var(--superficie-3); overflow: hidden; }
+.espaco-barra i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--marca), var(--marca-2)); }
+.espaco-barra.mini { height: 6px; margin-top: 8px; }
+.espaco-lista { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 14px; max-height: 340px; overflow: auto; }
+.espaco-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: center; padding: 10px 12px; background: var(--superficie-2); border: 1px solid var(--borda); border-radius: 12px; }
+.espaco-row .espaco-barra { grid-column: 1 / -1; }
+.espaco-nome { font-weight: 600; color: var(--texto); overflow-wrap: anywhere; }
+.espaco-arq { color: var(--suave); font-size: .78rem; white-space: nowrap; }
+.espaco-tam { font-variant-numeric: tabular-nums; white-space: nowrap; }
