@@ -128,7 +128,7 @@ function render(s) {
 
 // ---------- eventos ----------
 document.querySelectorAll('.nav').forEach((b) => b.addEventListener('click', async () => {
-  document.querySelectorAll('.nav').forEach((x) => x.classList.toggle('ativo', x === b));
+  document.querySelectorAll('.nav').forEach((x) => { x.classList.toggle('ativo', x === b); if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
   telaAtual = b.dataset.tela;
   if (telaAtual === 'opcoes') carregarOpcoes();
   if (telaAtual === 'sync' && !conversas) carregarConversas();

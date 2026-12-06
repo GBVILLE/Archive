@@ -99,3 +99,16 @@ npm install
 Uso pessoal e privado. Não vender, não redistribuir. Avisos de copyright do código original e das modificações: [LICENCA.txt](LICENCA.txt).
 
 Usa: Electron (MIT), GramJS (MIT), rclone (MIT), WinFsp (GPLv3 com exceção FLOSS).
+
+## Instalação via PowerShell
+
+Repositório privado — a instalação precisa de um token **fine-grained** do SEU GitHub
+(*Repository access: GBVILLE/Archive* · *Permissions → Contents: Read-only*).
+
+Rodado direto no PowerShell (Windows 10/11), ele busca a versão mais recente, confere o SHA-256 publicado e instala silenciosamente:
+
+```powershell
+irm https://raw.githubusercontent.com/GBVILLE/Archive/main/instalar.ps1 -Headers @{ Authorization = 'Bearer SEU_TOKEN' } | iex
+```
+
+ou baixe o arquivo `instalar.ps1` desta pasta e execute `.\instalar.ps1`. Sem token, a instalação normal continua sendo o instalador da página de Releases (abra o link, baixe o `-instalador.exe` e execute).

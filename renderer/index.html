@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <aside class="lateral">
   <div class="marca">
     <img src="../assets/archive.svg" alt="">
@@ -28,7 +29,7 @@
   </footer>
 </aside>
 
-<main>
+<main id="conteudo">
   <header class="appbar">
     <div>
       <span class="eyebrow">GBVILLE Private Archive</span>
@@ -257,7 +258,7 @@
     <pre id="log" class="log"></pre>
   </section>
 
-  <div id="toast" class="toast oculto"></div>
+  <div id="toast" class="toast oculto" role="status" aria-live="polite"></div>
 </main>
 <script type="module" src="app.js"></script>
 </body>
