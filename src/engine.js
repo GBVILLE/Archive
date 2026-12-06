@@ -81,7 +81,7 @@ class Engine {
       qr: this.qr,
       channel: this.config.channel ? { title: this.config.channel.title } : null,
       mounted: this.mounter.letter ? { letter: this.mounter.letter, mode: this.mounter.mode } : null,
-      letter: this.config.letter || 'T',
+      letter: this.config.letter || 'G',
       cacheSizeGB: this.config.cacheSizeGB || 10,
       freeLetters: this._letters || [],
       winfsp: winfspInstalled(),
@@ -241,7 +241,7 @@ class Engine {
     const ch = await comTempo(this.tg.ensureChannel(this.config.channel), 60000);
     if (ch.created) this.log('Canal privado criado:', ch.title);
     else this.log('Usando canal:', ch.title || this.config.channel?.title);
-    this.config.channel = { id: ch.id, hash: ch.hash, title: ch.title || this.config.channel?.title || 'Disco G' };
+    this.config.channel = { id: ch.id, hash: ch.hash, title: ch.title || this.config.channel?.title || 'GBVILLE | Archive 📂' };
     this.saveConfig(this.config);
     await this._loadIndex(ch.created);
     this.status = 'conectado';
@@ -412,7 +412,7 @@ class Engine {
     return this._syncInfo();
   }
 
-  /** Apaga do Telegram as mensagens que nenhum arquivo usa mais (só nos canais do Disco G). */
+  /** Apaga do Telegram as mensagens que nenhum arquivo usa mais (só nos canais do GBVILLE | Archive 📂). */
   async apagarOrfas(partes) { if (this.server && partes && partes.length) await this.server._deleteOrphans(partes); }
 
   _pararTimers() {
@@ -439,10 +439,10 @@ class Engine {
     else {
       // automático: usa a letra salva (padrão T) ou a primeira livre a partir do fim
       const livres = await freeLetters();
-      const pref = this.config.letter || 'T';
-      if (!livres.includes(pref) && livres.length) { this.config.letter = livres.includes('T') ? 'T' : livres[livres.length - 1]; this.saveConfig(this.config); }
+      const pref = this.config.letter || 'G';
+      if (!livres.includes(pref) && livres.length) { this.config.letter = livres.includes('G') ? 'G' : livres[livres.length - 1]; this.saveConfig(this.config); }
     }
-    const r = await this.mounter.mount({ letter: this.config.letter || 'T', port: this.server.port, token: this.token, label: 'Disco G', cacheSizeGB: this.config.cacheSizeGB });
+    const r = await this.mounter.mount({ letter: this.config.letter || 'G', port: this.server.port, token: this.token, label: 'Archive', cacheSizeGB: this.config.cacheSizeGB });
     this.status = 'montado';
     if (r.mode === 'rclone' && this.config.miniaturas !== false) this.miniaturas.iniciar();
     this.log(`Unidade ${r.letter}: montada (${r.mode === 'rclone' ? 'modo completo' : 'modo nativo'}).`);

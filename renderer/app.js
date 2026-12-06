@@ -1,4 +1,4 @@
-// Interface do Disco G (sem Node: só window.api via preload)
+// Interface do GBVILLE | Archive 📂 (sem Node: só window.api via preload)
 const $ = (id) => document.getElementById(id);
 const api = window.api;
 let estado = null;
@@ -79,7 +79,7 @@ function render(s) {
   // painel da unidade
   const m = s.mounted;
   $('disco').classList.toggle('montado', !!m);
-  $('discoTitulo').textContent = m ? `Disco G (${m.letter}:)` : 'Disco G';
+  $('discoTitulo').textContent = m ? `GBVILLE | Archive 📂 (${m.letter}:)` : 'GBVILLE | Archive 📂';
   $('discoSub').textContent = m ? 'Montado — abra pelo Explorador de Arquivos como um HD comum' : (logado ? 'Pronto para montar' : 'Desconectado');
   $('discoUso').textContent = `${fmt(s.stats.bytes)} usados · espaço ilimitado`;
   $('btMontar').classList.toggle('oculto', !!m);

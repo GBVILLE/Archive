@@ -31,7 +31,7 @@ jobs:
           Invoke-WebRequest -Uri "https://downloads.rclone.org/rclone-current-windows-amd64.zip" -OutFile "$env:RUNNER_TEMP\rclone.zip"
           Expand-Archive "$env:RUNNER_TEMP\rclone.zip" "$env:RUNNER_TEMP\rclone" -Force
           Copy-Item (Get-ChildItem "$env:RUNNER_TEMP\rclone" -Recurse -Filter rclone.exe | Select-Object -First 1).FullName "vendor\rclone.exe"
-          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/winfsp/winfsp/releases/latest" -Headers @{ "User-Agent" = "disco-g-ci" }
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/winfsp/winfsp/releases/latest" -Headers @{ "User-Agent" = "gbville-archive-ci" }
           $msi = $rel.assets | Where-Object { $_.name -like "*.msi" } | Select-Object -First 1
           Invoke-WebRequest -Uri $msi.browser_download_url -OutFile "vendor\winfsp.msi"
           Write-Host ("rclone.exe sha256: " + (Get-FileHash vendor\rclone.exe -Algorithm SHA256).Hash)
@@ -60,11 +60,11 @@ jobs:
           $tag = "${{ github.ref_name }}"
           $lines = Get-FileHash dist\*.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $($_.Path | Split-Path -Leaf)" }
           $notes = "Build automatico $tag. SHA256:`n" + ($lines -join "`n")
-          gh release create $tag dist\*.exe --title "Disco G $tag" --notes $notes 2>$null
+          gh release create $tag dist\*.exe --title "GBVILLE | Archive 📂 $tag" --notes $notes 2>$null
           if ($LASTEXITCODE -ne 0) { gh release upload $tag dist\*.exe --clobber }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: disco-g
+          name: gbville-archive
           path: dist/*.exe
           if-no-files-found: error

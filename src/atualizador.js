@@ -2,11 +2,11 @@
 const https = require('https');
 const fs = require('fs');
 
-const REPO = 'GBVILLE/disco-g';
+const REPO = 'GBVILLE/Archive';
 
 function requisicao(token, url, { binarioPara, onProgress } = {}) {
   return new Promise((resolve, reject) => {
-    const headers = { 'User-Agent': 'disco-g-updater', 'Accept': binarioPara ? 'application/octet-stream' : 'application/vnd.github+json' };
+    const headers = { 'User-Agent': 'gbville-archive-updater', 'Accept': binarioPara ? 'application/octet-stream' : 'application/vnd.github+json' };
     if (token) headers['Authorization'] = 'Bearer ' + token;
     https.get(url, { headers }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {

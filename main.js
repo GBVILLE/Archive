@@ -12,7 +12,7 @@ if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
 // Versão portátil: guarda tudo ao lado do .exe
 const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
-const dataDir = portableDir ? path.join(portableDir, 'Disco G-dados') : path.join(app.getPath('userData'), 'dados');
+const dataDir = portableDir ? path.join(portableDir, 'GBVILLE-Archive-dados') : path.join(app.getPath('userData'), 'dados');
 fs.mkdirSync(dataDir, { recursive: true });
 const configFile = path.join(dataDir, 'config.json');
 const rclonePath = app.isPackaged ? path.join(process.resourcesPath, 'vendor', 'rclone.exe') : path.join(__dirname, 'vendor', 'rclone.exe');
@@ -67,7 +67,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1040, height: 700, minWidth: 760, minHeight: 540,
     backgroundColor: '#070b12',
-    title: 'Disco G',
+    title: 'GBVILLE | Archive 📂',
     icon: iconPath,
     autoHideMenuBar: true,
     show: !process.argv.includes('--oculto'),
@@ -87,7 +87,7 @@ function createWindow() {
     e.preventDefault();
     win.hide();
     if (!config.trayHintShown && tray) {
-      tray.displayBalloon({ title: 'Disco G', content: 'Continua rodando aqui na bandeja. A unidade segue montada.', iconType: 'info' });
+      tray.displayBalloon({ title: 'GBVILLE | Archive 📂', content: 'Continua rodando aqui na bandeja. A unidade segue montada.', iconType: 'info' });
       config.trayHintShown = true; saveConfig(config);
     }
   });
@@ -96,9 +96,9 @@ function createWindow() {
 function updateTray(state) {
   if (!tray) return;
   const m = state && state.mounted;
-  tray.setToolTip(m ? `Disco G — unidade ${m.letter}: montada` : 'Disco G');
+  tray.setToolTip(m ? `GBVILLE | Archive 📂 — unidade ${m.letter}: montada` : 'GBVILLE | Archive 📂');
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Abrir Disco G', click: () => { win.show(); win.focus(); } },
+    { label: 'Abrir GBVILLE | Archive 📂', click: () => { win.show(); win.focus(); } },
     m ? { label: `Abrir unidade ${m.letter}:`, click: () => shell.openPath(`${m.letter}:\\`) } : { label: 'Montar unidade', enabled: state && state.status === 'conectado', click: () => doMount() },
     m ? { label: 'Desmontar', click: () => engine.unmount() } : { type: 'separator' },
     { type: 'separator' },
@@ -150,7 +150,7 @@ async function quitApp() {
 }
 
 app.whenReady().then(async () => {
-  app.setAppUserModelId('br.com.gbville.discog');
+  app.setAppUserModelId('br.com.gbville.archive');
   config = loadConfig();
   engine = new Engine({
     dataDir, rclonePath, config,
@@ -187,10 +187,10 @@ async function verificarAtualizacao({ silencioso } = {}) {
       if (!silencioso) await dialog.showMessageBox(win, { type: 'info', title: 'Atualização', message: `Você já está na versão mais recente (${app.getVersion()}).`, buttons: ['OK'] });
       return { atualizacao: false, versao: r.versao };
     }
-    const resp = await dialog.showMessageBox(win, { type: 'info', title: 'Atualização disponível', buttons: ['Instalar agora', 'Depois'], defaultId: 0, cancelId: 1, message: `A versão ${r.versao} está disponível (você está na ${app.getVersion()}).`, detail: 'O download acontece sozinho; ao final o instalador abre e o Disco G fecha.' });
+    const resp = await dialog.showMessageBox(win, { type: 'info', title: 'Atualização disponível', buttons: ['Instalar agora', 'Depois'], defaultId: 0, cancelId: 1, message: `A versão ${r.versao} está disponível (você está na ${app.getVersion()}).`, detail: 'O download acontece sozinho; ao final o instalador abre e o GBVILLE | Archive 📂 fecha.' });
     if (resp.response !== 0) return { atualizacao: true, versao: r.versao, adiado: true };
     if (portableDir) {
-      await shell.openExternal('https://github.com/GBVILLE/disco-g/releases/latest');
+      await shell.openExternal('https://github.com/GBVILLE/Archive/releases/latest');
       return { atualizacao: true, versao: r.versao, manual: true };
     }
     const destino = require('path').join(os.tmpdir(), r.ativo.name);
@@ -223,7 +223,7 @@ function traduz(e) {
     PHONE_CODE_INVALID: 'Código incorreto.',
     PHONE_CODE_EXPIRED: 'Código expirou. Peça outro.',
     PASSWORD_HASH_INVALID: 'Senha de verificação em duas etapas incorreta.',
-    API_ID_INVALID: 'Esta cópia do Disco G está com a chave do app inválida. Baixe a versão mais nova.',
+    API_ID_INVALID: 'Esta cópia do GBVILLE | Archive 📂 está com a chave do app inválida. Baixe a versão mais nova.',
     FLOOD_WAIT: 'Muitas tentativas. Aguarde alguns minutos.',
     PHONE_NUMBER_BANNED: 'Esse número está banido pelo Telegram.',
   };
@@ -234,7 +234,7 @@ function traduz(e) {
 ipcMain.handle('estado', wrap(async () => engine.state()));
 ipcMain.handle('salvarTokenGh', wrap(({ token } = {}) => {
   const t = String(token || '').trim();
-  if (t && !/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(t)) throw new Error('Token inválido. Gere um fine-grained PAT: só o repositório disco-g e só Contents: Read-only.');
+  if (t && !/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(t)) throw new Error('Token inválido. Gere um fine-grained PAT: só o repositório gbville-archive e só Contents: Read-only.');
   config.ghToken = t;
   saveConfig(config);
   engine._emit();

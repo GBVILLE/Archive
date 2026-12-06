@@ -1,9 +1,9 @@
 {
-  "name": "disco-g",
-  "version": "1.1.0",
-  "description": "Disco G - use o Telegram como uma unidade de disco no Windows (uso pessoal, chave própria)",
+  "name": "gbville-archive",
+  "version": "1.2.0",
+  "description": "GBVILLE | Archive - Telegram como unidade de disco (G:) no Windows (uso pessoal)",
   "main": "main.js",
-  "author": "GBVILLE",
+  "author": "GUSTAVO \"GB\" BASTOS",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
@@ -12,9 +12,9 @@
     "dist": "node build/limpar-dist.js && electron-builder --win nsis portable --publish never && node build/limpar-dist.js"
   },
   "build": {
-    "appId": "br.com.gbville.discog",
-    "productName": "Disco G",
-    "copyright": "Baseado em Xerife TeleDisco (Xerife Tech) - adaptado por GBVILLE",
+    "appId": "br.com.gbville.archive",
+    "productName": "GBVILLE Archive",
+    "copyright": "GBVILLE | Archive - GUSTAVO \"GB\" BASTOS - baseado em Xerife TeleDisco (Xerife Tech)",
     "files": [
       "main.js",
       "preload.js",
@@ -52,11 +52,11 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Disco G",
-      "artifactName": "Disco-G-${version}-instalador.${ext}"
+      "shortcutName": "GBVILLE Archive",
+      "artifactName": "GBVILLE-Archive-${version}-instalador.${ext}"
     },
     "portable": {
-      "artifactName": "Disco-G-${version}-portatil.${ext}"
+      "artifactName": "GBVILLE-Archive-${version}-portatil.${ext}"
     }
   },
   "dependencies": {
@@ -70,6 +70,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/GBVILLE/disco-g.git"
+    "url": "https://github.com/GBVILLE/Archive.git"
   }
 }

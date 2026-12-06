@@ -112,7 +112,7 @@ class DriveServer {
     const isDir = node.type === 'dir';
     const mtime = new Date(node.mtime || Date.now()).toUTCString();
     const ctime = new Date(node.ctime || node.mtime || Date.now()).toISOString();
-    const name = node.path === '/' ? 'Disco G' : baseOf(node.path);
+    const name = node.path === '/' ? 'GBVILLE | Archive 📂' : baseOf(node.path);
     let props = `<D:displayname>${esc(name)}</D:displayname><D:getlastmodified>${mtime}</D:getlastmodified><D:creationdate>${ctime}</D:creationdate>`;
     if (isDir) {
       props += '<D:resourcetype><D:collection/></D:resourcetype>';
@@ -292,7 +292,7 @@ class DriveServer {
   async _deleteOrphans(parts) {
     if (!parts || !parts.length) return;
     const used = this.index.usedTags();
-    // apaga só mensagens dos canais do Disco G (principal e pastas); conversas importadas nunca são apagadas
+    // apaga só mensagens dos canais do GBVILLE | Archive 📂 (principal e pastas); conversas importadas nunca são apagadas
     const grupos = new Map();
     for (const x of parts) {
       if (x.chat && !x.dono) continue;

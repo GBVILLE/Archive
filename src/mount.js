@@ -47,7 +47,7 @@ class Mounter {
   hasRclone() { return fs.existsSync(this.rclonePath); }
 
   async mount({ letter, port, token, label, cacheSizeGB }) {
-    letter = String(letter || 'T').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 1) || 'T';
+    letter = String(letter || 'G').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 1) || 'G';
     if (await driveExists(letter)) throw new Error(`A letra ${letter}: já está em uso. Escolha outra.`);
     if (this.hasRclone() && winfspInstalled()) return this._mountRclone({ letter, port, token, label, cacheSizeGB });
     if (!winfspInstalled()) this.log('WinFsp não encontrado — usando modo nativo do Windows (limite de 50 MB por arquivo).');
@@ -75,8 +75,8 @@ class Mounter {
       '--low-level-retries=20',
       '--transfers=2',
       `--cache-dir=${this.cacheDir}`,
-      `--volname=${label || 'Disco G'}`,
-      '-o', 'FileSystemName=Disco G',
+      `--volname=${label || 'Archive'}`,
+      '-o', 'FileSystemName=Archive',
       '--log-level=NOTICE',
       '--no-checksum',
       `--config=${this._emptyConf()}`,
