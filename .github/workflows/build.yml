@@ -31,9 +31,15 @@ jobs:
           Invoke-WebRequest -Uri "https://downloads.rclone.org/rclone-current-windows-amd64.zip" -OutFile "$env:RUNNER_TEMP\rclone.zip"
           Expand-Archive "$env:RUNNER_TEMP\rclone.zip" "$env:RUNNER_TEMP\rclone" -Force
           Copy-Item (Get-ChildItem "$env:RUNNER_TEMP\rclone" -Recurse -Filter rclone.exe | Select-Object -First 1).FullName "vendor\rclone.exe"
-          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/winfsp/winfsp/releases/latest" -Headers @{ "User-Agent" = "gbville-archive-ci" }
-          $msi = $rel.assets | Where-Object { $_.name -like "*.msi" } | Select-Object -First 1
-          Invoke-WebRequest -Uri $msi.browser_download_url -OutFile "vendor\winfsp.msi"
+          $headers = @{ "User-Agent" = "gbville-archive-ci"; "Authorization" = "Bearer ${{ github.token }}" }
+          try {
+            $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/winfsp/winfsp/releases/latest" -Headers $headers -TimeoutSec 30
+            $msi = $rel.assets | Where-Object { $_.name -like "*.msi" } | Select-Object -First 1
+            Invoke-WebRequest -Uri $msi.browser_download_url -OutFile "vendor\winfsp.msi"
+          } catch {
+            Write-Host "API do WinFsp falhou ($($_.Exception.Message)); usando URL direta v2.2."
+            Invoke-WebRequest -Uri "https://github.com/winfsp/winfsp/releases/download/v2.2/winfsp-2.2.26323.msi" -OutFile "vendor\winfsp.msi"
+          }
           Write-Host ("rclone.exe sha256: " + (Get-FileHash vendor\rclone.exe -Algorithm SHA256).Hash)
           Write-Host ("winfsp.msi sha256: " + (Get-FileHash vendor\winfsp.msi -Algorithm SHA256).Hash)
 
