@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld('api', {
   salvarChave: call('salvarChave'),
   abrirMyTelegram: call('abrirMyTelegram'),
   abrirDados: call('abrirDados'),
+  salvarTokenGh: call('salvarTokenGh'),
+  verificarAtualizacao: call('verificarAtualizacao'),
   opcoes: call('opcoes'),
   salvarOpcoes: call('salvarOpcoes'),
   aoMudarEstado: (fn) => ipcRenderer.on('estado', (_e, s) => fn(s)),

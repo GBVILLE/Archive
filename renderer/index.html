@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GB Disco</title>
+<title>Disco G</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <aside class="lateral">
   <div class="marca">
     <img src="../assets/icon.png" alt="">
-    <div><b>GB Disco</b><small>Telegram como HD</small></div>
+    <div><b>Disco G</b><small>Telegram como HD</small></div>
   </div>
   <nav>
     <button class="nav ativo" data-tela="unidade">Unidade</button>
@@ -21,7 +21,7 @@
   </nav>
   <div class="usuario" id="usuario"></div>
   <footer>
-    <b>GB Disco</b> · uso pessoal<br>
+    <b>Disco G</b> · uso pessoal<br>
     Baseado em Xerife TeleDisco (Criado por <b>Xerife Tech</b>)
   </footer>
 </aside>
@@ -30,10 +30,10 @@
   <!-- Login: QR Code ou telefone -->
   <section id="telaLogin" class="tela oculto">
     <h1>Entrar no <span class="neon">Telegram</span></h1>
-    <p class="sub">Depois do login é tudo automático: o canal privado <b>GB Disco</b> é criado na sua conta e a unidade é montada.</p>
+    <p class="sub">Depois do login é tudo automático: o canal privado <b>Disco G</b> é criado na sua conta e a unidade é montada.</p>
     <div class="cartao oculto" id="cardChave">
       <h2>Chave do app (1 vez só)</h2>
-      <p class="dica">O GB Disco usa a <b>sua própria chave</b> do Telegram — nada nosso fica embutido. Leva 1 minuto:</p>
+      <p class="dica">O Disco G usa a <b>sua própria chave</b> do Telegram — nada nosso fica embutido. Leva 1 minuto:</p>
       <ol class="passos">
         <li>Abra <b>my.telegram.org</b> e entre com o seu número.</li>
         <li>Vá em <b>API development tools</b> → <b>Create application</b> (nome e descrição qualquer).</li>
@@ -88,7 +88,7 @@
     <div class="disco" id="disco">
       <div class="disco-icone"><img src="../assets/icon.png" alt=""></div>
       <div class="disco-info">
-        <h1 id="discoTitulo">GB Disco</h1>
+        <h1 id="discoTitulo">Disco G</h1>
         <p id="discoSub" class="sub">Desmontado</p>
         <div class="barra"><i style="width:2%"></i></div>
         <small id="discoUso">∞ livre</small>
@@ -113,7 +113,7 @@
       <div id="atividade" class="atividade"><p class="vazio">Nenhuma transferência agora.</p></div>
     </div>
     <div class="aviso oculto" id="avisoWinfsp">
-      <span>Falta o componente <b>WinFsp</b>: sem ele a unidade só aceita arquivos de até 50 MB. Ele já vem junto com o GB Disco, é só instalar (o Windows vai pedir permissão).</span>
+      <span>Falta o componente <b>WinFsp</b>: sem ele a unidade só aceita arquivos de até 50 MB. Ele já vem junto com o Disco G, é só instalar (o Windows vai pedir permissão).</span>
       <button class="prim" id="btWinfsp">Instalar WinFsp</button>
     </div>
   </section>
@@ -123,7 +123,7 @@
     <p class="sub">Traz para a unidade os arquivos que você já tem no Telegram, organizados em pastas. Nada é reenviado nem ocupa espaço extra.</p>
     <div class="cartao">
       <h2>Como fica na unidade</h2>
-      <p class="dica caminho">GB Disco\Telegram\<b>Nome da conversa</b>\Fotos · Vídeos · Músicas · Documentos · Programas · Compactados · Outros</p>
+      <p class="dica caminho">Disco G\Telegram\<b>Nome da conversa</b>\Fotos · Vídeos · Músicas · Documentos · Programas · Compactados · Outros</p>
       <p class="dica">Apagar um arquivo dessa pasta tira ele só da unidade: a mensagem original continua no Telegram. Figurinhas, GIFs, áudios de voz e vídeos redondos ficam de fora.</p>
       <div class="sync-status" id="syncStatus">Ainda não sincronizado.</div>
       <div class="barra oculto" id="syncBarra"><i class="anda"></i></div>
@@ -151,7 +151,7 @@
     </div>
     <div class="cartao">
       <h2>Outros computadores</h2>
-      <p class="dica">Instale o GB Disco no outro computador e entre com a <b>mesma conta</b>. A unidade aparece igual, com as mesmas pastas e arquivos. O que você muda em um computador aparece no outro em cerca de 1 minuto.</p>
+      <p class="dica">Instale o Disco G no outro computador e entre com a <b>mesma conta</b>. A unidade aparece igual, com as mesmas pastas e arquivos. O que você muda em um computador aparece no outro em cerca de 1 minuto.</p>
       <div class="acoes"><button class="sec" id="btBuscar">Buscar mudanças agora</button></div>
     </div>
   </section>
@@ -173,8 +173,21 @@
       <div class="acoes"><button class="prim" id="btSalvarOpc">Salvar</button><button class="sec" id="btLimparPrevias">Limpar cache de carregamento</button></div>
     </div>
     <div class="cartao">
+      <h2>Atualizações automáticas</h2>
+      <p class="dica">O Disco G confere ao abrir se existe versão nova no <b>seu</b> repositório e instala sozinho. Precisa de um token só seu, somente leitura, só no repositório <b>disco-g</b>:</p>
+      <ol class="passos">
+        <li>No GitHub: foto de perfil → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+        <li>Em <b>Repository access</b>: <b>Only select repositories</b> → <b>disco-g</b>.</li>
+        <li>Em <b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>: <b>Read-only</b>. Nada mais.</li>
+        <li>Gere, copie e cole aqui (fica cifrado no seu PC; nunca vai para o repositório).</li>
+      </ol>
+      <label>Token do GitHub<input id="tokenGh" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></label>
+      <div class="acoes"><button class="prim" id="btSalvarToken">Salvar token</button><button class="sec" id="btVerificarAtualizacao">Verificar agora</button></div>
+      <p class="dica" id="infoAtualizacao"></p>
+    </div>
+    <div class="cartao">
       <h2>Conta e dados</h2>
-      <p class="dica">Os arquivos ficam no canal privado <b id="nomeCanal">GB Disco</b>. O índice (nomes e pastas) é salvo também no canal, fixado.</p>
+      <p class="dica">Os arquivos ficam no canal privado <b id="nomeCanal">Disco G</b>. O índice (nomes e pastas) é salvo também no canal, fixado.</p>
       <div class="acoes">
         <button class="sec" id="btBackup">Salvar índice no Telegram agora</button>
         <button class="sec" id="btDados">Abrir pasta de dados</button>

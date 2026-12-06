@@ -1,4 +1,6 @@
 name: build
+permissions:
+  contents: write
 on:
   push:
     branches: [main]
@@ -28,7 +30,7 @@ jobs:
           Invoke-WebRequest -Uri "https://downloads.rclone.org/rclone-current-windows-amd64.zip" -OutFile "$env:RUNNER_TEMP\rclone.zip"
           Expand-Archive "$env:RUNNER_TEMP\rclone.zip" "$env:RUNNER_TEMP\rclone" -Force
           Copy-Item (Get-ChildItem "$env:RUNNER_TEMP\rclone" -Recurse -Filter rclone.exe | Select-Object -First 1).FullName "vendor\rclone.exe"
-          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/winfsp/winfsp/releases/latest" -Headers @{ "User-Agent" = "gb-disco-ci" }
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/winfsp/winfsp/releases/latest" -Headers @{ "User-Agent" = "disco-g-ci" }
           $msi = $rel.assets | Where-Object { $_.name -like "*.msi" } | Select-Object -First 1
           Invoke-WebRequest -Uri $msi.browser_download_url -OutFile "vendor\winfsp.msi"
           Write-Host ("rclone.exe sha256: " + (Get-FileHash vendor\rclone.exe -Algorithm SHA256).Hash)
@@ -48,8 +50,20 @@ jobs:
         shell: pwsh
         run: Get-FileHash dist\*.exe -Algorithm SHA256
 
+      - name: Publicar Release (so em tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $lines = Get-FileHash dist\*.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $($_.Path | Split-Path -Leaf)" }
+          $notes = "Build automatico $tag. SHA256:`n" + ($lines -join "`n")
+          gh release create $tag dist\*.exe --title "Disco G $tag" --notes $notes 2>$null
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag dist\*.exe --clobber }
+
       - uses: actions/upload-artifact@v4
         with:
-          name: gb-disco
+          name: disco-g
           path: dist/*.exe
           if-no-files-found: error

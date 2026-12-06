@@ -1,4 +1,4 @@
-// Interface do GB Disco (sem Node: só window.api via preload)
+// Interface do Disco G (sem Node: só window.api via preload)
 const $ = (id) => document.getElementById(id);
 const api = window.api;
 let estado = null;
@@ -79,7 +79,7 @@ function render(s) {
   // painel da unidade
   const m = s.mounted;
   $('disco').classList.toggle('montado', !!m);
-  $('discoTitulo').textContent = m ? `GB Disco (${m.letter}:)` : 'GB Disco';
+  $('discoTitulo').textContent = m ? `Disco G (${m.letter}:)` : 'Disco G';
   $('discoSub').textContent = m ? 'Montado — abra pelo Explorador de Arquivos como um HD comum' : (logado ? 'Pronto para montar' : 'Desconectado');
   $('discoUso').textContent = `${fmt(s.stats.bytes)} usados · espaço ilimitado`;
   $('btMontar').classList.toggle('oculto', !!m);
@@ -209,7 +209,13 @@ async function carregarOpcoes() {
   $('optAutoStart').checked = o.autoStart;
   $('optCache').value = o.cacheSizeGB;
   $('optMiniaturas').checked = o.miniaturas;
+  $('infoAtualizacao').textContent = 'Versão ' + (o.version || '?') + (o.hasGhToken ? ' · token configurado' : ' · token não configurado (atualizações manuais)') + (o.portable ? ' · versão portátil (atualização manual)' : ' · versão instalada');
 }
+$('btSalvarToken').onclick = async () => {
+  const t = $('tokenGh').value.trim();
+  if (await chamar($('btSalvarToken'), 'salvarTokenGh', { token: t })) { toast(t ? 'Token salvo (cifrado no PC).' : 'Token apagado.'); $('tokenGh').value = ''; carregarOpcoes(); }
+};
+$('btVerificarAtualizacao').onclick = async () => { await api.verificarAtualizacao(); };
 $('btSalvarOpc').onclick = async () => {
   if (await chamar($('btSalvarOpc'), 'salvarOpcoes', { autoMount: $('optAutoMount').checked, autoStart: $('optAutoStart').checked, cacheSizeGB: Number($('optCache').value), miniaturas: $('optMiniaturas').checked })) toast('Opções salvas.');
 };

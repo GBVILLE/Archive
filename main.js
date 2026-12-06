@@ -5,12 +5,14 @@ const fs = require('fs');
 const { Engine } = require('./src/engine');
 const { spawn } = require('child_process');
 const { winfspInstalled } = require('./src/mount');
+const os = require('os');
+const { checarAtualizacao, baixarInstalador } = require('./src/atualizador');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
 // Versão portátil: guarda tudo ao lado do .exe
 const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
-const dataDir = portableDir ? path.join(portableDir, 'GB Disco-dados') : path.join(app.getPath('userData'), 'dados');
+const dataDir = portableDir ? path.join(portableDir, 'Disco G-dados') : path.join(app.getPath('userData'), 'dados');
 fs.mkdirSync(dataDir, { recursive: true });
 const configFile = path.join(dataDir, 'config.json');
 const rclonePath = app.isPackaged ? path.join(process.resourcesPath, 'vendor', 'rclone.exe') : path.join(__dirname, 'vendor', 'rclone.exe');
@@ -18,7 +20,7 @@ const iconPath = path.join(__dirname, 'assets', 'icon.ico');
 const winfspMsi = app.isPackaged ? path.join(process.resourcesPath, 'vendor', 'winfsp.msi') : path.join(__dirname, 'vendor', 'winfsp.msi');
 
 // ---------- Config com segredos cifrados (safeStorage / DPAPI do Windows) ----------
-const SECRET_KEYS = ['apiHash', 'session'];
+const SECRET_KEYS = ['apiHash', 'session', 'ghToken'];
 // Registro em arquivo (dados\registro.log) — ajuda a entender problemas sem precisar de console.
 const arqRegistro = path.join(dataDir, 'registro.log');
 function registrar(line) {
@@ -65,7 +67,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1040, height: 700, minWidth: 760, minHeight: 540,
     backgroundColor: '#070b12',
-    title: 'GB Disco',
+    title: 'Disco G',
     icon: iconPath,
     autoHideMenuBar: true,
     show: !process.argv.includes('--oculto'),
@@ -85,7 +87,7 @@ function createWindow() {
     e.preventDefault();
     win.hide();
     if (!config.trayHintShown && tray) {
-      tray.displayBalloon({ title: 'GB Disco', content: 'Continua rodando aqui na bandeja. A unidade segue montada.', iconType: 'info' });
+      tray.displayBalloon({ title: 'Disco G', content: 'Continua rodando aqui na bandeja. A unidade segue montada.', iconType: 'info' });
       config.trayHintShown = true; saveConfig(config);
     }
   });
@@ -94,9 +96,9 @@ function createWindow() {
 function updateTray(state) {
   if (!tray) return;
   const m = state && state.mounted;
-  tray.setToolTip(m ? `GB Disco — unidade ${m.letter}: montada` : 'GB Disco');
+  tray.setToolTip(m ? `Disco G — unidade ${m.letter}: montada` : 'Disco G');
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Abrir GB Disco', click: () => { win.show(); win.focus(); } },
+    { label: 'Abrir Disco G', click: () => { win.show(); win.focus(); } },
     m ? { label: `Abrir unidade ${m.letter}:`, click: () => shell.openPath(`${m.letter}:\\`) } : { label: 'Montar unidade', enabled: state && state.status === 'conectado', click: () => doMount() },
     m ? { label: 'Desmontar', click: () => engine.unmount() } : { type: 'separator' },
     { type: 'separator' },
@@ -148,7 +150,7 @@ async function quitApp() {
 }
 
 app.whenReady().then(async () => {
-  app.setAppUserModelId('br.com.gbville.disco');
+  app.setAppUserModelId('br.com.gbville.discog');
   config = loadConfig();
   engine = new Engine({
     dataDir, rclonePath, config,
@@ -169,7 +171,42 @@ app.whenReady().then(async () => {
     await engine.resume();
   } catch (e) { engine.log('Não reconectou:', e.message); }
   engine.refreshLetters();
+  setTimeout(() => { verificarAtualizacao({ silencioso: true }).catch(() => {}); }, 25000);
 });
+
+async function verificarAtualizacao({ silencioso } = {}) {
+  if (!config.ghToken) {
+    if (!silencioso && win) {
+      dialog.showMessageBox(win, { type: 'info', title: 'Atualizações', message: 'Configure o token do GitHub em Opções → Atualizações automáticas.', buttons: ['OK'] });
+    }
+    return { configurado: false };
+  }
+  try {
+    const r = await checarAtualizacao(config.ghToken, app.getVersion());
+    if (!r.atualizacao) {
+      if (!silencioso) await dialog.showMessageBox(win, { type: 'info', title: 'Atualização', message: `Você já está na versão mais recente (${app.getVersion()}).`, buttons: ['OK'] });
+      return { atualizacao: false, versao: r.versao };
+    }
+    const resp = await dialog.showMessageBox(win, { type: 'info', title: 'Atualização disponível', buttons: ['Instalar agora', 'Depois'], defaultId: 0, cancelId: 1, message: `A versão ${r.versao} está disponível (você está na ${app.getVersion()}).`, detail: 'O download acontece sozinho; ao final o instalador abre e o Disco G fecha.' });
+    if (resp.response !== 0) return { atualizacao: true, versao: r.versao, adiado: true };
+    if (portableDir) {
+      await shell.openExternal('https://github.com/GBVILLE/disco-g/releases/latest');
+      return { atualizacao: true, versao: r.versao, manual: true };
+    }
+    const destino = require('path').join(os.tmpdir(), r.ativo.name);
+    engine.log('Baixando atualização', r.versao + '...');
+    await baixarInstalador(config.ghToken, r.ativo, destino, (lido, total) => { if (lido === total || lido % (20 * 1024 * 1024) < 1024 * 1024) engine.log('Atualização:', Math.floor(lido / 1024 / 1024), 'MB de', Math.floor(total / 1024 / 1024), 'MB'); });
+    registrar('Atualização ' + r.versao + ' baixada em ' + destino);
+    quitting = true;
+    const p = spawn(destino, ['/S'], { detached: true, stdio: 'ignore' });
+    p.unref();
+    app.exit(0);
+  } catch (e) {
+    registrar('Falha na atualização: ' + (e.errorMessage || e.message));
+    if (!silencioso) await dialog.showMessageBox(win, { type: 'error', title: 'Não consegui atualizar', message: e.errorMessage || e.message, buttons: ['OK'] });
+    return { erro: e.errorMessage || e.message };
+  }
+}
 
 app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
 app.on('before-quit', (e) => { if (!quitting) { e.preventDefault(); quitApp(); } });
@@ -186,7 +223,7 @@ function traduz(e) {
     PHONE_CODE_INVALID: 'Código incorreto.',
     PHONE_CODE_EXPIRED: 'Código expirou. Peça outro.',
     PASSWORD_HASH_INVALID: 'Senha de verificação em duas etapas incorreta.',
-    API_ID_INVALID: 'Esta cópia do GB Disco está com a chave do app inválida. Baixe a versão mais nova.',
+    API_ID_INVALID: 'Esta cópia do Disco G está com a chave do app inválida. Baixe a versão mais nova.',
     FLOOD_WAIT: 'Muitas tentativas. Aguarde alguns minutos.',
     PHONE_NUMBER_BANNED: 'Esse número está banido pelo Telegram.',
   };
@@ -195,6 +232,15 @@ function traduz(e) {
 }
 
 ipcMain.handle('estado', wrap(async () => engine.state()));
+ipcMain.handle('salvarTokenGh', wrap(({ token } = {}) => {
+  const t = String(token || '').trim();
+  if (t && !/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(t)) throw new Error('Token inválido. Gere um fine-grained PAT: só o repositório disco-g e só Contents: Read-only.');
+  config.ghToken = t;
+  saveConfig(config);
+  engine._emit();
+  return true;
+}));
+ipcMain.handle('verificarAtualizacao', wrap(() => verificarAtualizacao({ silencioso: false })));
 ipcMain.handle('salvarChave', wrap(({ apiId, apiHash } = {}) => {
   const id = String(apiId || '').trim();
   const hash = String(apiHash || '').trim();
@@ -237,6 +283,8 @@ ipcMain.handle('opcoes', wrap(() => ({
   cacheSizeGB: config.cacheSizeGB || 10,
   miniaturas: config.miniaturas !== false,
   portable: !!portableDir,
+  version: app.getVersion(),
+  hasGhToken: !!config.ghToken,
 })));
 ipcMain.handle('salvarOpcoes', wrap((o) => {
   if ('autoMount' in o) config.autoMount = !!o.autoMount;

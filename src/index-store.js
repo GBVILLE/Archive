@@ -59,7 +59,7 @@ class IndexStore {
   }
 
   toJSON() {
-    return { app: 'gb-disco', version: 1, rev: this.rev, savedAt: Date.now(), nodes: [...this.nodes.values()], meta: this.meta };
+    return { app: 'disco-g', version: 1, rev: this.rev, savedAt: Date.now(), nodes: [...this.nodes.values()], meta: this.meta };
   }
 
   _insert(node) {

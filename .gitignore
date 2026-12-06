@@ -2,6 +2,6 @@ node_modules/
 dist/
 *.log
 dados/
-GB-Disco-dados/
+Disco-G-dados/
 vendor/rclone.exe
 vendor/winfsp.msi

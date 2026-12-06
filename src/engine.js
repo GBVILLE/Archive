@@ -90,6 +90,7 @@ class Engine {
       activity: this._atividadeVisivel(),
       log: this.logLines.slice(-80),
       dataDir: this.dataDir,
+      hasGhToken: !!(this.config && this.config.ghToken),
       sync: this._syncInfo(),
       previas: this.tg && this.tg.previas ? this.tg.previas.info() : null,
       miniaturas: { ...this.miniaturas.info(), ligado: this.config.miniaturas !== false },
@@ -240,7 +241,7 @@ class Engine {
     const ch = await comTempo(this.tg.ensureChannel(this.config.channel), 60000);
     if (ch.created) this.log('Canal privado criado:', ch.title);
     else this.log('Usando canal:', ch.title || this.config.channel?.title);
-    this.config.channel = { id: ch.id, hash: ch.hash, title: ch.title || this.config.channel?.title || 'GB Disco' };
+    this.config.channel = { id: ch.id, hash: ch.hash, title: ch.title || this.config.channel?.title || 'Disco G' };
     this.saveConfig(this.config);
     await this._loadIndex(ch.created);
     this.status = 'conectado';
@@ -411,7 +412,7 @@ class Engine {
     return this._syncInfo();
   }
 
-  /** Apaga do Telegram as mensagens que nenhum arquivo usa mais (só nos canais do GB Disco). */
+  /** Apaga do Telegram as mensagens que nenhum arquivo usa mais (só nos canais do Disco G). */
   async apagarOrfas(partes) { if (this.server && partes && partes.length) await this.server._deleteOrphans(partes); }
 
   _pararTimers() {
@@ -441,7 +442,7 @@ class Engine {
       const pref = this.config.letter || 'T';
       if (!livres.includes(pref) && livres.length) { this.config.letter = livres.includes('T') ? 'T' : livres[livres.length - 1]; this.saveConfig(this.config); }
     }
-    const r = await this.mounter.mount({ letter: this.config.letter || 'T', port: this.server.port, token: this.token, label: 'GB Disco', cacheSizeGB: this.config.cacheSizeGB });
+    const r = await this.mounter.mount({ letter: this.config.letter || 'T', port: this.server.port, token: this.token, label: 'Disco G', cacheSizeGB: this.config.cacheSizeGB });
     this.status = 'montado';
     if (r.mode === 'rclone' && this.config.miniaturas !== false) this.miniaturas.iniciar();
     this.log(`Unidade ${r.letter}: montada (${r.mode === 'rclone' ? 'modo completo' : 'modo nativo'}).`);

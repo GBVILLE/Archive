@@ -10,9 +10,9 @@ const { CustomFile } = require('telegram/client/uploads');
 const { computeCheck } = require('telegram/Password');
 const { Previas } = require('./previas');
 
-const CHANNEL_TITLE = 'GB Disco';
-const CHANNEL_MARK = '#gbdisco-v1';
-const INDEX_FILE_NAME = 'gbdisco-indice.json';
+const CHANNEL_TITLE = 'Disco G';
+const CHANNEL_MARK = '#discog-v1';
+const INDEX_FILE_NAME = 'discog-indice.json';
 const CHUNK = 1024 * 1024; // 1 MiB por requisição (máximo do upload.GetFile)
 const PARALLEL = 4;
 
@@ -44,7 +44,7 @@ class TelegramStorage {
     this.client = new TelegramClient(new StringSession(session || ''), this.apiId, this.apiHash, {
       connectionRetries: 10,
       autoReconnect: true,
-      deviceModel: 'GB Disco',
+      deviceModel: 'Disco G',
       appVersion: '0.9.3',
       systemVersion: 'Windows',
     });
@@ -185,7 +185,7 @@ class TelegramStorage {
     }
     const res = await this.client.invoke(new Api.channels.CreateChannel({
       title: CHANNEL_TITLE,
-      about: `Armazenamento da unidade GB Disco. Não apague as mensagens daqui. ${CHANNEL_MARK}`,
+      about: `Armazenamento da unidade Disco G. Não apague as mensagens daqui. ${CHANNEL_MARK}`,
       broadcast: true,
     }));
     const ch = res.chats.find((c) => c instanceof Api.Channel);
@@ -211,7 +211,7 @@ class TelegramStorage {
 
   async deleteMessages(ids, ref) {
     const list = [...new Set(ids)].filter((x) => Number.isInteger(x));
-    if (ref && ref.type !== 'channel') return; // só apaga nos canais do GB Disco
+    if (ref && ref.type !== 'channel') return; // só apaga nos canais do Disco G
     const canal = ref ? new Api.InputChannel({ channelId: bigInt(ref.id), accessHash: bigInt(ref.hash || 0) }) : this.peer;
     const pre = ref ? `channel${ref.id}` : 'tdc';
     for (let i = 0; i < list.length; i += 100) {
@@ -225,7 +225,7 @@ class TelegramStorage {
   async criarCanal(titulo) {
     const res = await this.client.invoke(new Api.channels.CreateChannel({
       title: String(titulo).slice(0, 128),
-      about: 'Pasta da unidade GB Disco. O que você enviar aqui aparece na pasta do computador. #gbdisco-pasta',
+      about: 'Pasta da unidade Disco G. O que você enviar aqui aparece na pasta do computador. #discog-pasta',
       broadcast: true,
     }));
     const ch = res.chats.find((c) => c instanceof Api.Channel);
@@ -260,7 +260,7 @@ class TelegramStorage {
     }
   }
 
-  /** Canais privados (não grupos) criados por você, menos o canal principal do GB Disco. */
+  /** Canais privados (não grupos) criados por você, menos o canal principal do Disco G. */
   async meusCanais() {
     const principal = this.peer && this.peer.channelId ? this.peer.channelId.toString() : null;
     const lista = [];
@@ -282,7 +282,7 @@ class TelegramStorage {
   }
 
   // ---------- Leitura ----------
-  /** InputPeer de uma conversa (ref salvo no índice) ou o canal do GB Disco. */
+  /** InputPeer de uma conversa (ref salvo no índice) ou o canal do Disco G. */
   _peerDe(ref) {
     if (!ref) return this.peer;
     if (ref.type === 'self') return new Api.InputPeerSelf();
@@ -292,7 +292,7 @@ class TelegramStorage {
     throw new Error('Conversa desconhecida');
   }
 
-  /** Aceita o número da mensagem (canal do GB Disco) ou a parte do índice {msgId, chat, thumb}. */
+  /** Aceita o número da mensagem (canal do Disco G) ou a parte do índice {msgId, chat, thumb}. */
   async _message(part, fresh) {
     const ref = typeof part === 'object' ? part.chat : null;
     const msgId = typeof part === 'object' ? part.msgId : part;
@@ -474,7 +474,7 @@ class TelegramStorage {
   }
 
   // ---------- Sincronização: conversas e mídia ----------
-  /** Mensagens Salvas + canais e grupos da conta (menos o canal do próprio GB Disco). */
+  /** Mensagens Salvas + canais e grupos da conta (menos o canal do próprio Disco G). */
   async listarConversas() {
     const meuCanal = this.peer && this.peer.channelId ? this.peer.channelId.toString() : null;
     const lista = [{ key: 'self', title: 'Mensagens Salvas', kind: 'salvas', ref: { type: 'self' }, criador: true }];
