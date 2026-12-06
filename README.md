@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/archive.svg" width="160" alt="GBVILLE | Archive 📂">
+  <img src="assets/gb.svg" width="170" alt="GBVILLE">
 </p>
 
 <h1 align="center">GBVILLE | Archive 📂</h1>
@@ -8,8 +8,6 @@
 
 <p align="center">Telegram vira uma unidade de disco <b>G:</b> no Windows, com tudo guardado num canal privado da sua própria conta. Uso pessoal · repositório privado · chave própria: <b>nada de terceiros embutido no app</b>.</p>
 
-Derivado do **Xerife TeleDisco** (Criado por Xerife Tech), com as mudanças abaixo. Créditos mantidos em [LICENCA.txt](LICENCA.txt).
-
 ## ⬇ Baixar (só você vê — repositório privado)
 
 1. Abra https://github.com/GBVILLE/Archive/releases/latest
@@ -17,10 +15,10 @@ Derivado do **Xerife TeleDisco** (Criado por Xerife Tech), com as mudanças abai
 
 Sem release ainda? Aba **Actions** → último build verde → **Artifacts** → `gbville-archive`.
 
-## O que muda em relação ao original
+## Recursos
 
 - **Sem chave embutida**: o app não traz api_id/api_hash de ninguém. Na primeira abertura, você cola a sua própria chave do [my.telegram.org](https://my.telegram.org) (fica cifrada no seu PC pelo Windows).
-- **Sem promoção**: removidos o auto-abrir do YouTube ao fechar, os links de canal/Telegram na interface e qualquer telefone/link de divulgação.
+- **Sem promoção**: nenhuma abertura automática de páginas e nenhum link de divulgação na interface.
 - **Arte e nome próprios** (logos em `assets/gb.svg` e `assets/archive.svg`).
 - **Unidade G:** (antes era T:).
 - **Build auditável**: o executável é gerado pelo GitHub Actions a cada push, com **SHA-256 publicado** nos logs, nos artifacts e nas releases. Você confere o hash antes de rodar.
@@ -96,8 +94,8 @@ npm install
 - Seu `api_hash` fica cifrado em `dados/config.json`; nunca é commitado nem vai em logs.
 - Token das atualizações (opcional) fica cifrado da mesma forma, com apenas `Contents: Read-only` no repositório.
 
-## Licença e créditos
+## Licença
 
-Derivado de Xerife TeleDisco © 2026 Xerife Tech — veja [LICENCA.txt](LICENCA.txt). Uso pessoal; não vender nem redistribuir como se fosse o original.
+Uso pessoal e privado. Todos os direitos reservados a **GUSTAVO “GB” BASTOS**. Não vender, não redistribuir. Veja [LICENCA.txt](LICENCA.txt).
 
 Usa: Electron (MIT), GramJS (MIT), rclone (MIT), WinFsp (GPLv3 com exceção FLOSS).

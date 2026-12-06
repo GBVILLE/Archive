@@ -1,6 +1,6 @@
 {
   "name": "gbville-archive",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "GBVILLE | Archive - Telegram como unidade de disco (G:) no Windows (uso pessoal)",
   "main": "main.js",
   "author": "GUSTAVO \"GB\" BASTOS",
@@ -14,7 +14,7 @@
   "build": {
     "appId": "br.com.gbville.archive",
     "productName": "GBVILLE Archive",
-    "copyright": "GBVILLE | Archive - GUSTAVO \"GB\" BASTOS - baseado em Xerife TeleDisco (Xerife Tech)",
+    "copyright": "GBVILLE | Archive 📂 — GUSTAVO \"GB\" BASTOS",
     "files": [
       "main.js",
       "preload.js",

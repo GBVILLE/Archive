@@ -1,24 +1,22 @@
-GBVILLE | Archive 📂 — Licença de uso (derivado privado)
-Créditos: Xerife TeleDisco — Copyright (c) 2026 Xerife Tech · youtube.com/@xerifetech
+GBVILLE | Archive 📂 — Licença de uso
+Copyright (c) 2026 GUSTAVO “GB” BASTOS · GBVILLE
 
-O GBVILLE | Archive 📂 é um derivado PRIVADO do Xerife TeleDisco, feito para uso pessoal do
-GBVILLE. Os créditos ao autor original são mantidos, como exige a licença de origem.
+Todos os direitos reservados. Uso pessoal e PRIVADO apenas, nesta máquina e
+na sua conta do Telegram.
 
-Licença de origem (resumo):
-  • Uso gratuito em casa e no trabalho, em quantos computadores quiser;
-  • É permitido estudar o código e compilar a sua própria cópia para uso pessoal,
-    com a sua própria chave de app do Telegram (my.telegram.org);
-  • É proibido vender, cobrar ou incluir em pacotes pagos;
-  • É proibido distribuir versões modificadas como se fossem a original;
-  • O programa é fornecido "como está", sem garantias de qualquer tipo; o autor
-    não se responsabiliza por danos ou perda de dados. Mantenha cópia do que
-    for insubstituível em mais de um lugar.
+É permitido: usar, estudar e modificar o código para o seu próprio uso.
+Não é permitido: vender, cobrar, redistribuir (modificado ou não) ou
+publicar este software, completo ou em partes, sem autorização expressa.
 
-O GBVILLE | Archive 📂 não é afiliado ao Xerife Tech nem ao Telegram. Os arquivos ficam na
-conta do próprio usuário, que é responsável pelo que guarda e por seguir os
-termos do Telegram.
+O programa é fornecido "como está", sem garantias de qualquer tipo. O
+autor não se responsabiliza por danos ou perda de dados. Mantenha cópia
+do que for insubstituível em mais de um lugar.
 
-Componentes de terceiros (com as próprias licenças):
+O GBVILLE | Archive 📂 não é afiliado ao Telegram. Os arquivos ficam na
+conta do próprio usuário, que é responsável pelo que guarda e por seguir
+os termos do Telegram.
+
+Componentes de terceiros (com as próprias licenças, mantidas nos arquivos):
   • rclone — MIT (vendor/LICENSE-rclone.txt)
   • WinFsp — GPLv3 com exceção FLOSS (vendor/LICENSE-winfsp.txt)
   • GramJS — MIT · Electron — MIT
