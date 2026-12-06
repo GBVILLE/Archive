@@ -121,8 +121,8 @@
     <div class="dica-panel" role="note">
       <div class="dica-icon">i</div>
       <div>
-        <b>Estabilidade ao abrir programas</b>
-        <p>A unidade é uma transmissão da sua conta no Telegram. Para instalar componentes grandes — FL Studio, VST, samples — copie primeiro para o <b>C:</b>. Programas comuns podem executar direto após a correção de permissões.</p>
+        <b>Antes de instalar jogos e programas</b>
+        <p>A unidade é o seu acervo no Telegram — não um disco para rodar coisa em cima. Para instalar: use a <b>Transferência direta</b> (manda o instalador pro acervo) ou copie para o <b>D:</b>/<b>C:</b> e instale de lá. Nunca execute nada direto da G:.</p>
       </div>
     </div>
 
@@ -182,9 +182,9 @@
       <label class="chave"><input type="checkbox" id="optMontaRede"> Montar como unidade de rede (recomendado para programas)</label>
       <p class="dica">Pode corrigir o erro <b>ShellExecuteEx code 1005</b> e reduz as varreduras automáticas. Se algum programa exigir unidade fixa, desmarque.</p>
       <label>Cache local máximo (GB)<input id="optCache" type="number" min="1" max="500"></label>
-      <p class="dica">O cache guarda cópias dos arquivos abertos recentemente para ficarem rápidos. Mudança vale na próxima montagem.</p>
-      <h2>Cache de carregamento</h2>
-      <p class="dica">Guarda só o começo de cada arquivo (o que o Windows usa para miniaturas e informações), para as pastas abrirem rápido. Ao abrir uma pasta, ele já vai buscando sozinho. Usa no máximo 1 GB.</p>
+      <p class="dica">Cópias locais dos últimos arquivos abertos, para abrirem rápido. <b>Diminua para 10</b> e o seu C: agradece. Muda na próxima montagem.</p>
+      <h2>Miniaturas e prévias</h2>
+      <p class="dica">Guarda só o comecinho de cada arquivo — o que o Windows precisa para mostrar ícone e miniatura — para as pastas abrirem rápido. Usa no máximo 1 GB.</p>
       <p class="dica" id="infoPrevias"></p>
       <h2>Ícones e miniaturas</h2>
       <label class="chave"><input type="checkbox" id="optMiniaturas"> Pré-carregar ícones e miniaturas de toda a unidade em segundo plano</label>
@@ -204,6 +204,21 @@
         <button class="perigo" id="btLimparTudoDisco">Limpar tudo</button>
       </div>
       <p class="dica" id="infoDisco"></p>
+    </div>
+
+    <div class="cartao">
+      <h2>Transferência direta — sem passar pelo C:</h2>
+      <p class="dica">Envie arquivos de <b>qualquer disco</b> direto para o seu Archive. O arquivo vai do disco onde ele está para o Telegram — sem a unidade G: e sem encher o C:. Arquivos maiores que ~1,9 GB são divididos sozinhos em partes.</p>
+      <label>Pasta de destino na unidade<input id="destinoDireto" placeholder="/ — raiz (ou ex.: /Jogos)" spellcheck="false" autocomplete="off"></label>
+      <p class="dica">Use uma pasta que já exista na unidade (pastas viram canais privados). Vazio = a raiz, no canal principal.</p>
+      <div class="acoes"><button class="prim" id="btEnviarDireto">Escolher arquivos e enviar…</button></div>
+      <p class="dica" id="infoDireto"></p>
+      <h2 class="sep">Onde fica o cache e os temporários</h2>
+      <p class="dica">É a pasta de trabalho do app: cópias de leitura/escrita e partes em trânsito. Aponte para o <b>D:</b> (ou outro disco grande) e o C: fica livre até baixando jogos inteiros.</p>
+      <p class="dica caminho resalta" id="infoTrabalho">Pasta atual: carregando…</p>
+      <p class="dica" id="infoTrabalhoLivre"></p>
+      <div class="acoes"><button class="sec" id="btEscolherTrabalho">Escolher pasta…</button><button class="sec" id="btPadraoTrabalho">Voltar ao padrão</button></div>
+      <p class="dica">Vale para <b>novas</b> transferências; o cache passa a usar a pasta nova na próxima montagem. A limpeza do C: continua valendo para a pasta antiga.</p>
     </div>
 
     <div class="cartao">

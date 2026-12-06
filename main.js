@@ -60,6 +60,11 @@ async function esvaziarPasta(p) {
   return { bytes, arquivos };
 }
 
+const dirTrabalho = () => {
+  const wd = config && config.workDir ? String(config.workDir) : '';
+  return wd || dataDir;
+};
+
 async function drivesWindows() {
   if (process.platform !== 'win32') return [];
   return new Promise((resolve) => {
@@ -77,17 +82,22 @@ async function drivesWindows() {
 }
 
 // Apaga partes (.part) órfãs de envios interrompidos há mais de 60 min — não mexe em nada do Telegram.
+// Considera tanto a pasta de dados padrão quanto a pasta de trabalho configurada pelo usuário.
 (async () => {
   try {
-    const temp = path.join(dataDir, 'temp');
-    const ents = await fs.promises.readdir(temp).catch(() => []);
+    let wd = dataDir;
+    try { const raw = JSON.parse(fs.readFileSync(configFile, 'utf8')); if (raw && raw.workDir) wd = String(raw.workDir); } catch {}
+    const alvos = [...new Set([path.join(dataDir, 'temp'), path.join(wd, 'temp')].map((x) => path.resolve(x)))];
     const limite = Date.now() - 60 * 60 * 1000;
     let apagados = 0;
-    for (const n of ents) {
-      if (!n.endsWith('.part')) continue;
-      const f = path.join(temp, n);
-      const st = await fs.promises.stat(f).catch(() => null);
-      if (st && st.isFile() && st.mtimeMs < limite) { await fs.promises.rm(f, { force: true }).catch(() => {}); apagados += 1; }
+    for (const temp of alvos) {
+      const ents = await fs.promises.readdir(temp).catch(() => []);
+      for (const n of ents) {
+        if (!n.endsWith('.part')) continue;
+        const f = path.join(temp, n);
+        const st = await fs.promises.stat(f).catch(() => null);
+        if (st && st.isFile() && st.mtimeMs < limite) { await fs.promises.rm(f, { force: true }).catch(() => {}); apagados += 1; }
+      }
     }
     if (apagados) registrar(`Inicialização: ${apagados} parte(s) temporária(s) órfã(s) removida(s).`);
   } catch {}
@@ -128,7 +138,7 @@ function send(ch, data) { if (win && !win.isDestroyed()) win.webContents.send(ch
 function createWindow() {
   win = new BrowserWindow({
     width: 1040, height: 700, minWidth: 760, minHeight: 540,
-    backgroundColor: '#070b12',
+    backgroundColor: '#0e1014',
     title: 'GBVILLE | Archive 📂',
     icon: iconPath,
     autoHideMenuBar: true,
@@ -216,7 +226,7 @@ app.whenReady().then(async () => {
   app.setAppUserModelId('br.com.gbville.archive');
   config = loadConfig();
   engine = new Engine({
-    dataDir, rclonePath, config,
+    dataDir, rclonePath, config, workDir: (config.workDir ? String(config.workDir) : undefined),
     saveConfig: (c) => { config = c; saveConfig(c); },
     log: (line) => { console.log(line); registrar(line); },
     onState: (s) => { send('estado', s); updateTray(s); },
@@ -388,15 +398,84 @@ ipcMain.handle('espacoDisco', wrap(async () => {
       total += b; totalArquivos += 1;
     }
   }
-  itens.sort((a, b) => b.bytes - a.bytes);
-  return { base: dataDir, itens, total, arquivos: totalArquivos, drives: await drivesWindows() };
+  const wd = dirTrabalho();
+  if (path.resolve(wd) !== path.resolve(dataDir)) {
+    for (const sub of ['cache', 'temp']) {
+      const full = path.join(wd, sub);
+      const r = await tamanhoPasta(full);
+      itens.push({ nome: 'trabalho\\' + sub, ehPasta: true, bytes: r.bytes, arquivos: r.arquivos });
+      total += r.bytes; totalArquivos += r.arquivos;
+    }
+    itens.sort((a, b) => b.bytes - a.bytes);
+  }
+  return { base: dataDir, trabalho: wd, itens, total, arquivos: totalArquivos, drives: await drivesWindows() };
+}));
+async function definirTrabalho(dir) {
+  const bruto = String(dir || '').trim().replace(/^"|"$/g, '');
+  if (!bruto) {
+    delete config.workDir; saveConfig(config); engine.setWorkDir(dataDir);
+    return { atual: dataDir, padrao: dataDir, ehPadrao: true };
+  }
+  if (!path.isAbsolute(bruto)) throw new Error('Use um caminho completo, ex.: D:\\GBVILLE-Archive');
+  const letra = (/^([a-zA-Z]):/.exec(bruto) || [])[1];
+  const montada = String((config && config.letter) || 'G').toUpperCase();
+  if (letra && letra.toUpperCase() === montada) throw new Error(`${letra.toUpperCase()}: é a unidade do Archive — escolha outra pasta (ex.: D:\\GBVILLE-Archive).`);
+  try {
+    await fs.promises.mkdir(path.join(bruto, 'cache'), { recursive: true });
+    await fs.promises.mkdir(path.join(bruto, 'temp'), { recursive: true });
+    const teste = path.join(bruto, `.teste-gbville-${process.pid}`);
+    await fs.promises.writeFile(teste, 'ok');
+    await fs.promises.rm(teste, { force: true });
+  } catch (e) {
+    throw new Error('Não consegui usar essa pasta: ' + (e.message || e));
+  }
+  config.workDir = bruto; saveConfig(config); engine.setWorkDir(bruto);
+  return { atual: bruto, padrao: dataDir, ehPadrao: false };
+}
+ipcMain.handle('pastaTrabalho', wrap(async () => {
+  const atual = dirTrabalho();
+  const drives = await drivesWindows();
+  const letra = (/^([a-zA-Z]):/.exec(atual) || [])[1];
+  const d = letra ? drives.find((x) => x.letra.toUpperCase() === letra.toUpperCase()) : null;
+  return { atual, padrao: dataDir, ehPadrao: path.resolve(atual) === path.resolve(dataDir), livre: d ? d.livre : null, total: d ? d.total : null };
+}));
+ipcMain.handle('escolherPastaTrabalho', wrap(async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Escolha a pasta de trabalho (cache e temporários)', properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths.length) return { cancelado: true };
+  return definirTrabalho(r.filePaths[0]);
+}));
+ipcMain.handle('definirPastaTrabalho', wrap(async (dir) => definirTrabalho(dir)));
+ipcMain.handle('enviarArquivosDireto', wrap(async (destino) => {
+  if (!engine || !engine.tg) throw new Error('Entre na sua conta do Telegram primeiro.');
+  const r = await dialog.showOpenDialog(win, { title: 'Escolher arquivos para enviar', properties: ['openFile', 'multiSelections'] });
+  if (r.canceled || !r.filePaths.length) return { cancelado: true };
+  const falhas = [];
+  let enviados = 0, bytes = 0;
+  for (const f of r.filePaths) {
+    try {
+      const res = await engine.enviarArquivoDireto(f, destino);
+      enviados += 1; bytes += res.bytes || 0;
+    } catch (e) {
+      falhas.push(`${path.basename(f)}: ${e.message}`);
+      registrar('Envio direto falhou: ' + f + ' — ' + e.message);
+    }
+  }
+  registrar(`Envio direto: ${enviados}/${r.filePaths.length} arquivo(s), ${(bytes / 1e9).toFixed(2)} GB.`);
+  return { enviados, total: r.filePaths.length, bytes, falhas };
 }));
 ipcMain.handle('limparDados', wrap(async (categoria) => {
   const mapa = { cache: ['cache'], temp: ['temp'], tudo: ['cache', 'temp'] };
   const alvos = mapa[categoria];
   if (!alvos) throw new Error('Categoria de limpeza desconhecida.');
+  const wd = dirTrabalho();
+  const pastas = [];
+  for (const a of alvos) {
+    pastas.push(path.join(wd, a));
+    const leg = path.join(dataDir, a);
+    if (path.resolve(leg) !== path.resolve(pastas[pastas.length - 1])) pastas.push(leg);
+  }
   let liberado = 0, arquivos = 0;
-  for (const a of alvos) { const r = await esvaziarPasta(path.join(dataDir, a)); liberado += r.bytes; arquivos += r.arquivos; }
+  for (const pDir of pastas) { const r = await esvaziarPasta(pDir); liberado += r.bytes; arquivos += r.arquivos; }
   registrar(`Limpeza manual (${alvos.join('+')}): ${(liberado / 1e9).toFixed(2)} GB em ${arquivos} arquivo(s) removidos.`);
   return { liberado, arquivos };
 }));

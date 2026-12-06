@@ -204,6 +204,7 @@ $('letra').addEventListener('focus', () => api.letras());
 
 async function carregarOpcoes() {
   const o = await chamar(null, 'opcoes');
+  trabalhoInfo();
   if (!o) return;
   $('optAutoMount').checked = o.autoMount;
   $('optAutoStart').checked = o.autoStart;
@@ -244,7 +245,7 @@ async function espacoCarregar() {
   }).join('');
   const max = Math.max(1, ...(r.itens || []).map((i) => i.bytes));
   box.innerHTML = (r.itens && r.itens.length) ? r.itens.map((i) => `<div class="espaco-row"><span class="espaco-nome">${esc(i.nome)}${i.ehPasta ? '\\' : ''}</span><span class="espaco-arq">${Number(i.arquivos).toLocaleString('pt-BR')} arquivo(s)</span><b class="espaco-tam">${fmt(i.bytes)}</b><div class="espaco-barra mini"><i style="width:${Math.max(2, Math.round((i.bytes / max) * 100))}%"></i></div></div>`).join('') : '<p class="vazio">Pasta de dados vazia — nada gastando disco. 🎉</p>';
-  $('infoDisco').textContent = `Total do app: ${fmt(r.total)} em ${Number(r.arquivos).toLocaleString('pt-BR')} arquivo(s) — ${r.base}`;
+  $('infoDisco').textContent = `Total do app: ${fmt(r.total)} em ${Number(r.arquivos).toLocaleString('pt-BR')} arquivo(s) — pasta de dados: ${r.base}${r.trabalho && r.trabalho !== r.base ? ' · pasta de trabalho: ' + r.trabalho : ''}`;
 }
 async function espacoLimpar(categoria, botao) {
   const r = await chamar(botao, 'limparDados', categoria);
@@ -256,6 +257,31 @@ $('btAnalisarDisco').onclick = () => espacoCarregar();
 $('btLimparCacheDisco').onclick = (e) => espacoLimpar('cache', e.currentTarget);
 $('btLimparTempDisco').onclick = (e) => espacoLimpar('temp', e.currentTarget);
 $('btLimparTudoDisco').onclick = (e) => espacoLimpar('tudo', e.currentTarget);
+
+async function trabalhoInfo() {
+  const r = await chamar(null, 'pastaTrabalho');
+  if (!r) return;
+  $('infoTrabalho').innerHTML = `Pasta atual: <b>${esc(r.atual)}</b>${r.ehPadrao ? ' (padrão: dentro do Windows)' : ''}`;
+  $('infoTrabalhoLivre').textContent = (r.livre != null && r.total) ? `Livre nesse disco: ${fmt(r.livre)} de ${fmt(r.total)}` : 'Disco do Windows (sem leitura de espaço disponível).';
+}
+$('btEscolherTrabalho').onclick = async () => {
+  const r = await chamar($('btEscolherTrabalho'), 'escolherPastaTrabalho');
+  if (!r || r.cancelado) return;
+  toast('Pasta de trabalho definida. O cache passa a usá-la na próxima montagem.');
+  trabalhoInfo(); espacoCarregar();
+};
+$('btPadraoTrabalho').onclick = async () => {
+  if (await chamar($('btPadraoTrabalho'), 'definirPastaTrabalho', '')) { toast('Pasta de trabalho de volta para o padrão.'); trabalhoInfo(); espacoCarregar(); }
+};
+$('btEnviarDireto').onclick = async () => {
+  $('infoDireto').textContent = 'Escolha os arquivos…';
+  const r = await chamar($('btEnviarDireto'), 'enviarArquivosDireto', $('destinoDireto').value);
+  if (!r) { $('infoDireto').textContent = 'Não consegui enviar agora (veja o Registro).'; return; }
+  if (r.cancelado) { $('infoDireto').textContent = 'Nada selecionado.'; return; }
+  const falhas = (r.falhas && r.falhas.length) ? ' Falhou: ' + r.falhas.map(esc).join(' · ') : '';
+  $('infoDireto').innerHTML = `Enviado: <b>${r.enviados} de ${r.total}</b> arquivo(s), ${fmt(r.bytes)} no total.${falhas}`;
+  toast(r.enviados === r.total ? 'Arquivos enviados!' : `Enviados ${r.enviados}/${r.total}.`, !!(r.falhas && r.falhas.length));
+};
 $('btSair').onclick = async () => {
   if (!confirm('Sair da conta? A unidade será desmontada. Os arquivos continuam no canal do Telegram.')) return;
   await chamar($('btSair'), 'sair');

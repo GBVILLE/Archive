@@ -5,7 +5,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { IndexStore } = require('./index-store');
 const { TelegramStorage } = require('./telegram');
-const { DriveServer } = require('./webdav');
+const { DriveServer, PART_SIZE } = require('./webdav');
 const { Mounter, winfspInstalled, freeLetters } = require('./mount');
 const { lerChave } = require('./api-key');
 const QRCode = require('qrcode');
@@ -39,8 +39,9 @@ class Engine {
    * @param {(cfg:object)=>void} o.saveConfig  persiste config (segredos já cifrados pelo main)
    * @param {object} o.config   config atual {apiId, apiHash, session, channel, letter, cacheSizeGB, lastBackupMsgId}
    */
-  constructor({ dataDir, rclonePath, config, saveConfig, log, onState }) {
+  constructor({ dataDir, rclonePath, config, saveConfig, log, onState, workDir }) {
     this.dataDir = dataDir;
+    this.workDir = workDir || dataDir;
     this.config = config || {};
     this.saveConfig = saveConfig || (() => {});
     this.logLines = [];
@@ -54,7 +55,7 @@ class Engine {
     this.tg = null;
     this.index = new IndexStore(path.join(dataDir, 'indice.json'));
     this.server = null;
-    this.mounter = new Mounter({ rclonePath, cacheDir: path.join(dataDir, 'cache'), log: this.log });
+    this.mounter = new Mounter({ rclonePath, cacheDir: path.join(this.workDir, 'cache'), log: this.log });
     this.mounter.onUnexpectedExit = () => { this.miniaturas.parar(); this.log('A unidade foi desmontada inesperadamente.'); this._emit(); };
     this.miniaturas = new Miniaturas({ dir: dataDir, index: this.index, letra: () => (this.mounter.mode === 'rclone' ? this.mounter.letter : null), log: this.log, onChange: () => this._emit() });
     this.user = null;
@@ -425,7 +426,7 @@ class Engine {
     this.token = crypto.randomBytes(24).toString('hex');
     const pa = this.pastas;
     this.server = new DriveServer({
-      index: this.index, storage: this.tg, tmpDir: path.join(this.dataDir, 'temp'), token: this.token, log: this.log, onActivity: () => this._emit(),
+      index: this.index, storage: this.tg, tmpDir: path.join(this.workDir, 'temp'), token: this.token, log: this.log, onActivity: () => this._emit(),
       ganchos: { canalPara: (p) => pa.canalPara(p), aoCriarPasta: (p) => pa.aoCriarPasta(p), aoMover: (a, b, c) => pa.aoMover(a, b, c), antesDeApagar: (p) => pa.antesDeApagar(p), aoListar: (arqs) => { if (this.tg) this.tg.preaquecer(arqs); this.miniaturas.priorizar(arqs); } },
     });
     await this.server.listen(0);
@@ -473,6 +474,79 @@ class Engine {
     this._emit();
   }
 
+  /** Troca a pasta de trabalho (cache + temporários) sem mexer no índice nem no Telegram. */
+  setWorkDir(dir) {
+    this.workDir = dir || this.dataDir;
+    try { fs.mkdirSync(path.join(this.workDir, 'cache'), { recursive: true }); fs.mkdirSync(path.join(this.workDir, 'temp'), { recursive: true }); } catch {}
+    this.mounter.setCacheDir(path.join(this.workDir, 'cache'));
+    if (this.server) this.server.setTmpDir(path.join(this.workDir, 'temp'));
+    this.log('Pasta de trabalho definida como', this.workDir);
+  }
+
+  /** Envia um arquivo LOCAL direto para a unidade (sem passar pela G:, sem cache no C:).
+   *  Arquivos acima de ~1,9 GB são divididos automaticamente em partes. */
+  async enviarArquivoDireto(localPath, destino, onProgresso) {
+    if (!this.tg) throw new Error('Entre na sua conta do Telegram primeiro.');
+    const origem = String(localPath || '').trim();
+    if (!origem) throw new Error('Arquivo não informado.');
+    let st;
+    try { st = await fs.promises.stat(origem); } catch { throw new Error('Arquivo não encontrado: ' + origem); }
+    if (!st.isFile()) throw new Error('Por enquanto só envio de arquivo.');
+
+    const nome = path.basename(origem);
+    let destDir = String(destino || '/').trim() || '/';
+    destDir = '/' + destDir.split('/').filter((x) => x && x !== '.' && x !== '..').join('/');
+    if (destDir.length > 1 && destDir.endsWith('/')) destDir = destDir.slice(0, -1);
+    const destPath = (destDir === '/' ? '' : destDir) + '/' + nome;
+
+    // Cria a pasta de destino (e o canal privado dela) — mesmo comportamento da unidade
+    if (destDir !== '/') this.index.mkdirp(destDir, true);
+    const ref = this.pastas ? await this.pastas.canalPara(destPath) : null;
+
+    const tmp = path.join(this.workDir, 'temp');
+    await fs.promises.mkdir(tmp, { recursive: true });
+    const t0 = Date.now();
+    const parts = [];
+    try {
+      if (st.size <= PART_SIZE) {
+        const r = await this.tg.uploadFile(origem, nome, `📁 ${destPath}`, (f) => onProgresso && onProgresso(nome, Math.round(st.size * Number(f)), st.size), ref);
+        parts.push(ref ? { msgId: r.msgId, size: r.size, chat: ref, dono: true } : { msgId: r.msgId, size: r.size });
+      } else {
+        const nPartes = Math.ceil(st.size / PART_SIZE);
+        let acumulado = 0;
+        for (let i = 0; i < nPartes; i++) {
+          const start = i * PART_SIZE;
+          const end = Math.min(st.size - 1, start + PART_SIZE - 1);
+          const partFile = path.join(tmp, `direto-${crypto.randomBytes(5).toString('hex')}.${i}.part`);
+          await new Promise((res, rej) => {
+            const rs = fs.createReadStream(origem, { start, end });
+            const ws = fs.createWriteStream(partFile);
+            rs.on('error', rej); ws.on('error', rej); ws.on('finish', res);
+            rs.pipe(ws);
+          });
+          try {
+            const partName = `${nome}.parte${String(i + 1).padStart(3, '0')}`;
+            const tamParte = end - start + 1;
+            const r = await this.tg.uploadFile(partFile, partName, `📁 ${destPath} (parte ${i + 1}/${nPartes})`, (f) => onProgresso && onProgresso(partName, acumulado + Math.round(tamParte * Number(f)), st.size), ref);
+            parts.push(ref ? { msgId: r.msgId, size: r.size, chat: ref, dono: true } : { msgId: r.msgId, size: r.size });
+          } finally {
+            await fs.promises.rm(partFile, { force: true }).catch(() => {});
+          }
+          acumulado += end - start + 1;
+        }
+      }
+      const old = this.index.putFile(destPath, { size: st.size, parts });
+      try { this.index.saveNow(); } catch {}
+      await this.apagarOrfas(old);
+      const secs = ((Date.now() - t0) / 1000).toFixed(0);
+      this.log(`Envio direto: ${nome} (${(st.size / 1e9).toFixed(2)} GB, ${parts.length} parte(s)) -> ${destPath} em ${secs}s`);
+      return { destino: destPath, bytes: st.size, partes: parts.length };
+    } catch (e) {
+      if (parts.length) { try { await this.tg.deleteMessages(parts.map((x) => x.msgId), ref); } catch {} this.log('Envio direto revertido — nenhuma parte ficou pendurada.'); }
+      throw e;
+    }
+  }
+
   setCacheSize(gb) {
     this.config.cacheSizeGB = Math.max(1, Math.min(500, Number(gb) || 10));
     this.saveConfig(this.config);
@@ -495,7 +569,7 @@ class Engine {
       } catch (e) { this.log('Não consegui conferir o índice do canal:', e.message); }
       const old = this.config.lastBackupMsgId;
       const json = this.index.toJSON();
-      const id = await this.tg.backupIndex(json, path.join(this.dataDir, 'temp'));
+      const id = await this.tg.backupIndex(json, path.join(this.workDir, 'temp'));
       clearTimeout(this._backupTimer); this._backupTimer = null;
       this.config.lastBackupMsgId = id;
       this.saveConfig(this.config);

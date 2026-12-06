@@ -44,6 +44,8 @@ class DriveServer {
     fs.mkdirSync(tmpDir, { recursive: true });
   }
 
+  setTmpDir(dir) { try { fs.mkdirSync(dir, { recursive: true }); } catch {} this.tmpDir = dir; }
+
   listen(port = 0) {
     return new Promise((resolve, reject) => {
       this.server = http.createServer((req, res) => this._handle(req, res).catch((e) => this._fail(res, e)));

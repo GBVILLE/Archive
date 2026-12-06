@@ -47,6 +47,8 @@ class Mounter {
 
   hasRclone() { return fs.existsSync(this.rclonePath); }
 
+  setCacheDir(dir) { this.cacheDir = dir; try { fs.mkdirSync(dir, { recursive: true }); } catch {} }
+
   async mount({ letter, port, token, label, cacheSizeGB, networkMode }) {
     letter = String(letter || 'G').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 1) || 'G';
     if (await driveExists(letter)) throw new Error(`A letra ${letter}: já está em uso. Escolha outra.`);
