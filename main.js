@@ -281,7 +281,7 @@ ipcMain.handle('opcoes', wrap(() => ({
   autoMount: config.autoMount !== false,
   autoStart: app.getLoginItemSettings().openAtLogin,
   cacheSizeGB: config.cacheSizeGB || 10,
-  miniaturas: config.miniaturas !== false,
+  miniaturas: config.miniaturas === true,
   portable: !!portableDir,
   version: app.getVersion(),
   hasGhToken: !!config.ghToken,

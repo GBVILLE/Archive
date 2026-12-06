@@ -324,13 +324,16 @@ class TelegramStorage {
         const { dcId: dcDoc, loc } = this._localizacao(msg, part);
         const dcId = state.dcId || dcDoc;
         const sender = await this.client.getSender(dcId);
-        const r = await this.client.invokeWithSender(new Api.upload.GetFile({
-          location: loc,
-          offset: bigInt(offset),
-          limit: CHUNK,
-          precise: false,
-          cdnSupported: false,
-        }), sender);
+        const r = await Promise.race([
+          this.client.invokeWithSender(new Api.upload.GetFile({
+            location: loc,
+            offset: bigInt(offset),
+            limit: CHUNK,
+            precise: false,
+            cdnSupported: false,
+          }), sender),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('O Telegram não respondeu em 30s')), 30000)),
+        ]);
         return Buffer.from(r.bytes);
       } catch (e) {
         const m = e.errorMessage || '';

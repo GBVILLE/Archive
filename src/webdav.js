@@ -39,6 +39,8 @@ class DriveServer {
     this.server = null;
     this.port = 0;
     this.active = new Map(); // id -> {type, name, done, total}
+    this._leiturasAtivas = 0;
+    this.maxLeituras = 8;
     fs.mkdirSync(tmpDir, { recursive: true });
   }
 
@@ -103,6 +105,17 @@ class DriveServer {
       default: res.writeHead(405); return res.end();
     }
   }
+
+  async _acquireReadSlot(signal) {
+    while (this._leiturasAtivas >= this.maxLeituras) {
+      if (signal.cancelled) return false;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    if (signal.cancelled) return false;
+    this._leiturasAtivas += 1;
+    return true;
+  }
+  _releaseReadSlot() { this._leiturasAtivas = Math.max(0, this._leiturasAtivas - 1); }
 
   _readBody(req) {
     return new Promise((resolve) => { const ch = []; req.on('data', (c) => ch.push(c)); req.on('end', () => resolve(Buffer.concat(ch).toString('utf8'))); });
@@ -189,9 +202,13 @@ class DriveServer {
     if (req.method === 'HEAD' || size === 0) return res.end();
 
     const t = this._track('baixando', baseOf(node.path), end - start + 1);
+    const cancel = { cancelled: false };
     let aborted = false;
-    res.on('close', () => { aborted = true; });
+    res.on('close', () => { aborted = true; cancel.cancelled = true; });
+    let slotAberto = false;
     try {
+      slotAberto = await this._acquireReadSlot(cancel);
+      if (!slotAberto) return res.destroy();
       let partStart = 0;
       for (const part of node.parts) {
         const partEnd = partStart + part.size - 1;
@@ -212,7 +229,7 @@ class DriveServer {
     } catch (e) {
       this.log('Falha ao ler', node.path, e.message);
       res.destroy(e);
-    } finally { this._untrack(t); }
+    } finally { if (slotAberto) this._releaseReadSlot(); this._untrack(t); }
   }
 
   async _put(req, res, p) {

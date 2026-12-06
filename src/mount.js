@@ -3,6 +3,7 @@
 // Modo principal: rclone + WinFsp (rápido, com cache, sem limite de tamanho).
 // Modo reserva: cliente WebDAV nativo do Windows (net use) — limite de 50 MB por arquivo.
 const { spawn, execFile } = require('child_process');
+const os = require('os');
 const fs = require('fs');
 const path = require('path');
 
@@ -63,15 +64,17 @@ class Mounter {
       '--webdav-vendor=other',
       '--vfs-cache-mode=full',
       `--vfs-cache-max-size=${cacheSizeGB || 10}G`,
-      '--vfs-cache-max-age=168h',
       '--vfs-write-back=3s',
       '--vfs-read-chunk-size=16M',
       '--vfs-read-chunk-size-limit=256M',
       '--buffer-size=1M', // ícones/miniaturas leem pouco: não puxar 16 MB adiantados de cada arquivo
       '--dir-cache-time=10s',
       '--poll-interval=0',
-      '--timeout=2h',
-      '--contimeout=30s',
+      '--timeout=2m',
+      '--contimeout=15s',
+      '--file-perms=0777',
+      '--dir-perms=0777',
+      '--vfs-cache-max-age=24h',
       '--low-level-retries=20',
       '--transfers=2',
       `--cache-dir=${this.cacheDir}`,
@@ -84,6 +87,7 @@ class Mounter {
     this.log('Montando com rclone em', `${letter}:`);
     const proc = spawn(this.rclonePath, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     this.proc = proc;
+    try { os.setPriority(proc.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch {}
     let lastErr = '';
     const onData = (d) => { const s = d.toString().trim(); if (s) { lastErr = s; this.log('[rclone]', s); } };
     proc.stdout.on('data', onData);
