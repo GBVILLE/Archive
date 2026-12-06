@@ -96,6 +96,6 @@ npm install
 
 ## Licença
 
-Uso pessoal e privado. Todos os direitos reservados a **GUSTAVO “GB” BASTOS**. Não vender, não redistribuir. Veja [LICENCA.txt](LICENCA.txt).
+Uso pessoal e privado. Não vender, não redistribuir. Avisos de copyright do código original e das modificações: [LICENCA.txt](LICENCA.txt).
 
 Usa: Electron (MIT), GramJS (MIT), rclone (MIT), WinFsp (GPLv3 com exceção FLOSS).
