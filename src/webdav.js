@@ -149,7 +149,7 @@ class DriveServer {
     let xml = '<?xml version="1.0" encoding="utf-8"?><D:multistatus xmlns:D="DAV:">';
     xml += this._propXml(node);
     if (depth > 0 && node.type === 'dir') {
-      const filhos = this.index.list(p);
+      const filhos = this.index.list(p).filter((c) => baseOf(c.path).toLowerCase() !== 'desktop.ini');
       for (const c of filhos) xml += this._propXml(c);
       if (this.ganchos.aoListar) { try { this.ganchos.aoListar(filhos.filter((c) => c.type === 'file')); } catch {} }
     }

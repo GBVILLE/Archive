@@ -3,7 +3,8 @@ const { app, BrowserWindow, ipcMain, Tray, Menu, shell, safeStorage, nativeImage
 const path = require('path');
 const fs = require('fs');
 const { Engine } = require('./src/engine');
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
+const { promisify } = require('util');
 const { winfspInstalled } = require('./src/mount');
 const os = require('os');
 const { checarAtualizacao, baixarInstalador } = require('./src/atualizador');
@@ -208,6 +209,54 @@ async function verificarAtualizacao({ silencioso } = {}) {
   }
 }
 
+
+async function criarOuVerificarPastasPadrao() {
+  const st = engine.state();
+  const letter = st.mounted && st.mounted.letter;
+  if (!letter) throw new Error('Monte a unidade primeiro.');
+  const raiz = `${letter}:\\`;
+  const defs = [
+    ['Músicas', -108],
+    ['Vídeos', -189],
+    ['Imagens', -113],
+    ['Documentos', -112],
+    ['Downloads', -184],
+  ];
+  const execFileAsync = promisify(execFile);
+  const resultados = [];
+  for (const [nome, iconId] of defs) {
+    const dir = path.join(raiz, nome);
+    const desktop = path.join(dir, 'desktop.ini');
+    const item = { nome, criado: false, desktopIni: false, atributos: [], pulado: false, erro: null };
+    try {
+      const existia = fs.existsSync(dir);
+      await fs.promises.mkdir(dir, { recursive: true });
+      item.criado = !existia;
+      if (fs.existsSync(desktop)) {
+        item.pulado = true;
+      } else {
+        const conteudo = [
+          '[.ShellClassInfo]',
+          `IconResource=%SystemRoot%\\system32\\imageres.dll,${iconId}`,
+          'ConfirmFileOp=0',
+          '',
+        ].join('\r\n');
+        await fs.promises.writeFile(desktop, Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(conteudo, 'utf16le')]));
+        item.desktopIni = true;
+        if (process.platform === 'win32') {
+          for (const args of [['+h', '+s', desktop], ['+r', dir]]) {
+            try { await execFileAsync('attrib.exe', args, { windowsHide: true }); item.atributos.push(args.slice(0, 2).join(' ')); }
+            catch (e) { item.atributos.push(args.slice(0, 2).join(' ') + ' falhou: ' + (e.stderr || e.message).toString().trim()); }
+          }
+        }
+      }
+    } catch (e) { item.erro = e.message; }
+    resultados.push(item);
+  }
+  engine.log('Pastas padrão:', JSON.stringify(resultados));
+  return { resultados };
+}
+
 app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
 app.on('before-quit', (e) => { if (!quitting) { e.preventDefault(); quitApp(); } });
 
@@ -277,10 +326,13 @@ ipcMain.handle('buscarMudancas', wrap(() => engine.buscarMudancas()));
 ipcMain.handle('reativarPasta', wrap((k) => engine.reativarPasta(k)));
 ipcMain.handle('sair', wrap(async () => { await engine.logout(); }));
 ipcMain.handle('abrirDados', wrap(() => shell.openPath(dataDir)));
+ipcMain.handle('abrirTokenGh', wrap(() => shell.openExternal('https://github.com/settings/personal-access-tokens/new')));
+ipcMain.handle('criarPastasPadrao', wrap(() => criarOuVerificarPastasPadrao()));
 ipcMain.handle('opcoes', wrap(() => ({
   autoMount: config.autoMount !== false,
   autoStart: app.getLoginItemSettings().openAtLogin,
   cacheSizeGB: config.cacheSizeGB || 10,
+  montaRede: config.networkMode !== false,
   miniaturas: config.miniaturas === true,
   portable: !!portableDir,
   version: app.getVersion(),
@@ -289,6 +341,7 @@ ipcMain.handle('opcoes', wrap(() => ({
 ipcMain.handle('salvarOpcoes', wrap((o) => {
   if ('autoMount' in o) config.autoMount = !!o.autoMount;
   if ('cacheSizeGB' in o) engine.setCacheSize(o.cacheSizeGB);
+  if ('montaRede' in o) config.networkMode = !!o.montaRede;
   if ('miniaturas' in o) engine.setMiniaturas(o.miniaturas);
   if ('autoStart' in o) app.setLoginItemSettings({ openAtLogin: !!o.autoStart, path: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, args: ['--oculto'] });
   saveConfig(config);

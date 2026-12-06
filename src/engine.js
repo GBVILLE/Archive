@@ -442,7 +442,7 @@ class Engine {
       const pref = this.config.letter || 'G';
       if (!livres.includes(pref) && livres.length) { this.config.letter = livres.includes('G') ? 'G' : livres[livres.length - 1]; this.saveConfig(this.config); }
     }
-    const r = await this.mounter.mount({ letter: this.config.letter || 'G', port: this.server.port, token: this.token, label: 'Archive', cacheSizeGB: this.config.cacheSizeGB });
+    const r = await this.mounter.mount({ letter: this.config.letter || 'G', port: this.server.port, token: this.token, label: 'Archive', cacheSizeGB: this.config.cacheSizeGB, networkMode: this.config.networkMode !== false });
     this.status = 'montado';
     if (r.mode === 'rclone' && this.config.miniaturas === true) this.miniaturas.iniciar();
     this.log(`Unidade ${r.letter}: montada (${r.mode === 'rclone' ? 'modo completo' : 'modo nativo'}).`);

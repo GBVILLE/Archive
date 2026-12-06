@@ -209,6 +209,7 @@ async function carregarOpcoes() {
   $('optAutoStart').checked = o.autoStart;
   $('optCache').value = o.cacheSizeGB;
   $('optMiniaturas').checked = o.miniaturas;
+  $('optMontaRede').checked = o.montaRede !== false;
   $('infoAtualizacao').textContent = 'Versão ' + (o.version || '?') + (o.hasGhToken ? ' · token configurado' : ' · token não configurado (atualizações manuais)') + (o.portable ? ' · versão portátil (atualização manual)' : ' · versão instalada');
 }
 $('btSalvarToken').onclick = async () => {
@@ -216,10 +217,18 @@ $('btSalvarToken').onclick = async () => {
   if (await chamar($('btSalvarToken'), 'salvarTokenGh', { token: t })) { toast(t ? 'Token salvo (cifrado no PC).' : 'Token apagado.'); $('tokenGh').value = ''; carregarOpcoes(); }
 };
 $('btVerificarAtualizacao').onclick = async () => { await api.verificarAtualizacao(); };
+$('btCriarTokenGh').onclick = () => api.abrirTokenGh();
 $('btSalvarOpc').onclick = async () => {
-  if (await chamar($('btSalvarOpc'), 'salvarOpcoes', { autoMount: $('optAutoMount').checked, autoStart: $('optAutoStart').checked, cacheSizeGB: Number($('optCache').value), miniaturas: $('optMiniaturas').checked })) toast('Opções salvas.');
+  if (await chamar($('btSalvarOpc'), 'salvarOpcoes', { autoMount: $('optAutoMount').checked, autoStart: $('optAutoStart').checked, cacheSizeGB: Number($('optCache').value), montaRede: $('optMontaRede').checked, miniaturas: $('optMiniaturas').checked })) toast('Opções salvas.');
 };
 $('btBackup').onclick = async () => { if (await chamar($('btBackup'), 'backup')) toast('Índice salvo no canal.'); };
+$('btCriarPastasPadrao').onclick = async () => {
+  const r = await chamar($('btCriarPastasPadrao'), 'criarPastasPadrao');
+  if (!r) return;
+  const total = r.resultados.length, criadas = r.resultados.filter((x) => x.criado).length, icons = r.resultados.filter((x) => x.desktopIni).length, erros = r.resultados.filter((x) => x.erro).length;
+  $('infoPastasPadrao').textContent = `${total} pasta(s) verificadas · ${criadas} criada(s) · ${icons} desktop.ini gravado(s) · ${erros} erro(s). Se os ícones não aparecerem, o Windows não aceitou desktop.ini na unidade.`;
+  toast('Pastas padrão verificadas.');
+};
 $('btDados').onclick = () => api.abrirDados();
 $('btLimparPrevias').onclick = async () => { if (await chamar($('btLimparPrevias'), 'limparPrevias')) toast('Cache de carregamento limpo.'); };
 $('btSair').onclick = async () => {

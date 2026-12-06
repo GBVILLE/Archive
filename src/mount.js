@@ -47,15 +47,16 @@ class Mounter {
 
   hasRclone() { return fs.existsSync(this.rclonePath); }
 
-  async mount({ letter, port, token, label, cacheSizeGB }) {
+  async mount({ letter, port, token, label, cacheSizeGB, networkMode }) {
     letter = String(letter || 'G').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 1) || 'G';
     if (await driveExists(letter)) throw new Error(`A letra ${letter}: já está em uso. Escolha outra.`);
-    if (this.hasRclone() && winfspInstalled()) return this._mountRclone({ letter, port, token, label, cacheSizeGB });
+    if (this.hasRclone() && winfspInstalled()) return this._mountRclone({ letter, port, token, label, cacheSizeGB, networkMode });
     if (!winfspInstalled()) this.log('WinFsp não encontrado — usando modo nativo do Windows (limite de 50 MB por arquivo).');
     return this._mountNetUse({ letter, port });
   }
 
-  async _mountRclone({ letter, port, token, label, cacheSizeGB }) {
+  async _mountRclone({ letter, port, token, label, cacheSizeGB, networkMode }) {
+    const rede = networkMode !== false;
     fs.mkdirSync(this.cacheDir, { recursive: true });
     const args = [
       'mount', ':webdav:', `${letter}:`,
@@ -78,13 +79,13 @@ class Mounter {
       '--low-level-retries=20',
       '--transfers=2',
       `--cache-dir=${this.cacheDir}`,
-      `--volname=${label || 'Archive'}`,
-      '-o', 'FileSystemName=Archive',
+      `--volname=${rede ? 'Archive' : (label || 'Archive')}`,
+      ...(rede ? ['--network-mode'] : ['-o', 'FileSystemName=Archive']),
       '--log-level=NOTICE',
       '--no-checksum',
       `--config=${this._emptyConf()}`,
     ];
-    this.log('Montando com rclone em', `${letter}:`);
+    this.log(rede ? 'Montando como unidade de rede em' : 'Montando como unidade fixa em', `${letter}:`);
     const proc = spawn(this.rclonePath, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     this.proc = proc;
     try { os.setPriority(proc.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch {}

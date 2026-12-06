@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld('api', {
   salvarChave: call('salvarChave'),
   abrirMyTelegram: call('abrirMyTelegram'),
   abrirDados: call('abrirDados'),
+  abrirTokenGh: call('abrirTokenGh'),
+  criarPastasPadrao: call('criarPastasPadrao'),
   salvarTokenGh: call('salvarTokenGh'),
   verificarAtualizacao: call('verificarAtualizacao'),
   opcoes: call('opcoes'),
