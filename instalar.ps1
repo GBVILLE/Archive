@@ -1,10 +1,10 @@
-# GBVILLE | Archive — instalação via PowerShell (Windows 10/11)
+# GBVILLE | Archive 📂 — instalação via PowerShell (Windows 10/11)
 # Repositório privado: precisa de um token fine-grained do SEU GitHub
 # (GitHub → Settings → Developer settings → Fine-grained tokens;
 #  Repository access: GBVILLE/Archive; Permissions → Contents: Read-only)
 $ErrorActionPreference = 'Stop'
 
-Write-Host '=== GBVILLE | Archive — instalador via PowerShell ===' -ForegroundColor Magenta
+Write-Host '=== GBVILLE | Archive 📂 — instalador via PowerShell ===' -ForegroundColor Magenta
 Write-Host 'Cole o token abaixo (não aparece na tela). Nada sai da sua máquina além do download.' -ForegroundColor DarkGray
 $sec = Read-Host -Prompt 'Token do GitHub (fine-grained, Contents: Read-only)' -AsSecureString
 $T = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
@@ -40,6 +40,6 @@ Write-Host 'Instalando... (quando o Windows pedir permissão, clique em Sim)'
 Start-Process -FilePath $out -ArgumentList '/S' -Wait
 Remove-Item $out -Force -ErrorAction SilentlyContinue
 
-$exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'GBVILLE Archive.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+$exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'GBVILLE*Archive*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($exe) { Start-Process $exe.FullName; Write-Host ('Pronto! Aberto em: ' + $exe.FullName) -ForegroundColor Green }
-else { Write-Host 'Instalado. Abra o "GBVILLE | Archive" pelo Menu Iniciar.' -ForegroundColor Green }
+else { Write-Host 'Instalado. Abra o "GBVILLE | Archive 📂" pelo Menu Iniciar.' -ForegroundColor Green }

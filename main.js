@@ -15,7 +15,7 @@ if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 // App local e leve: software rendering evita tela branca/“Não respondendo” em drivers GPU instáveis.
 app.disableHardwareAcceleration();
 
-process.on('uncaughtException', (e) => { try { registrar('ERRO FATAL (uncaughtException): ' + (e.stack || e.message)); } catch {} try { dialog.showErrorBox('GBVILLE | Archive — erro fatal', e.message || String(e)); } catch {} process.exit(1); });
+process.on('uncaughtException', (e) => { try { registrar('ERRO FATAL (uncaughtException): ' + (e.stack || e.message)); } catch {} try { dialog.showErrorBox('GBVILLE | Archive 📂 — erro fatal', e.message || String(e)); } catch {} process.exit(1); });
 process.on('unhandledRejection', (e) => { try { registrar('ERRO FATAL (unhandledRejection): ' + ((e && (e.stack || e.message)) || String(e))); } catch {} });
 
 // Versão portátil: guarda tudo ao lado do .exe
