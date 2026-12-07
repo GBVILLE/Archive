@@ -15,6 +15,15 @@
 
 Sem release ainda? Aba **Actions** → último build verde → **Artifacts** → `gbville-archive`.
 
+## O que há de novo na 1.0.5
+
+- **A unidade caiu? O app agora avisa de verdade.** Se a letra sumir do Windows (cópia interrompida/travada), a Visão geral e a bandeja avisam, e o app **remonta sozinho** (até 3 tentativas; desligável em Opções → Unidade e cache). Antes, a tela dizia “montado” e a unidade não existia.
+- **Opções reorganizadas por seção** (Geral · Unidade e cache · Transferência direta · Disco e limpeza · Atualizações · Conta e dados), com atalhos no topo e barra de salvar fixa — antes era uma pilha única de opções.
+- **Visão geral com hierarquia**: alerta de queda em destaque, ações rápidas (Enviar arquivos · Limpar o C: · Sincronizar), números e transferências em seguida.
+- **Barra lateral com grupos** (Seu acervo / Sistema) e ícones por seção.
+- **Timeout HTTP da unidade ampliado (2 min → 30 min)**: cópias grandes pela unidade tinham mais chance de terminar. Ainda assim, **arquivo gigante? Use Opções → Transferência direta** — copiar e colar na G: pela janela é o caminho errado (o arquivo inteiro precisa subir ao Telegram antes da unidade responder).
+- **Estados vazios com contexto**, foco visível mantido, prefers-reduced-motion respeitado.
+
 ## Recursos
 
 - **Sem chave embutida**: o app não traz api_id/api_hash de ninguém. Na primeira abertura, você cola a sua própria chave do [my.telegram.org](https://my.telegram.org) (fica cifrada no seu PC pelo Windows).

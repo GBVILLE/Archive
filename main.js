@@ -132,6 +132,7 @@ let tray = null;
 let engine = null;
 let quitting = false;
 let config = {};
+let caiuAvisado = false;
 
 function send(ch, data) { if (win && !win.isDestroyed()) win.webContents.send(ch, data); }
 
@@ -229,7 +230,14 @@ app.whenReady().then(async () => {
     dataDir, rclonePath, config, workDir: (config.workDir ? String(config.workDir) : undefined),
     saveConfig: (c) => { config = c; saveConfig(c); },
     log: (line) => { console.log(line); registrar(line); },
-    onState: (s) => { send('estado', s); updateTray(s); },
+    onState: (s) => {
+      if (s.unidadeCaiu && !caiuAvisado) {
+        caiuAvisado = true;
+        try { if (tray) tray.displayBalloon({ title: 'GBVILLE | Archive 📂', content: `A unidade ${s.ultimaLetra || ''}: sumiu do sistema. Abra o app e clique em "Remontar agora".`, iconType: 'warning' }); } catch {}
+      }
+      if (!s.unidadeCaiu) caiuAvisado = false;
+      send('estado', s); updateTray(s);
+    },
   });
   // depois de qualquer login (QR, telefone ou reconexão) monta a unidade sozinho
   engine.onLoggedIn = () => { if (config.autoMount !== false) doMount().then(() => engine.refreshLetters()).catch(() => {}); };
@@ -244,6 +252,7 @@ app.whenReady().then(async () => {
     await engine.resume();
   } catch (e) { engine.log('Não reconectou:', e.message); }
   engine.refreshLetters();
+  engine.iniciarVigia(45000);
   setTimeout(() => { verificarAtualizacao({ silencioso: true }).catch(() => {}); }, 25000);
 });
 
@@ -505,6 +514,7 @@ ipcMain.handle('opcoes', wrap(() => ({
   autoStart: app.getLoginItemSettings().openAtLogin,
   cacheSizeGB: config.cacheSizeGB || 10,
   montaRede: config.networkMode !== false,
+  autoRemount: config.autoRemount !== false,
   miniaturas: config.miniaturas === true,
   portable: !!portableDir,
   version: app.getVersion(),
@@ -514,6 +524,7 @@ ipcMain.handle('salvarOpcoes', wrap((o) => {
   if ('autoMount' in o) config.autoMount = !!o.autoMount;
   if ('cacheSizeGB' in o) engine.setCacheSize(o.cacheSizeGB);
   if ('montaRede' in o) config.networkMode = !!o.montaRede;
+  if ('autoRemount' in o) config.autoRemount = !!o.autoRemount;
   if ('miniaturas' in o) engine.setMiniaturas(o.miniaturas);
   if ('autoStart' in o) app.setLoginItemSettings({ openAtLogin: !!o.autoStart, path: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, args: ['--oculto'] });
   saveConfig(config);

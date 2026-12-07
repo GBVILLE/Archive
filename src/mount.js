@@ -73,7 +73,7 @@ class Mounter {
       '--buffer-size=1M', // ícones/miniaturas leem pouco: não puxar 16 MB adiantados de cada arquivo
       '--dir-cache-time=10s',
       '--poll-interval=0',
-      '--timeout=2m',
+      '--timeout=30m',
       '--contimeout=15s',
       '--file-perms=0777',
       '--dir-perms=0777',
@@ -96,7 +96,7 @@ class Mounter {
     proc.stdout.on('data', onData);
     proc.stderr.on('data', onData);
     let exited = false;
-    proc.on('exit', (code) => { exited = true; this.log('rclone saiu com código', code); if (this.proc === proc) { this.proc = null; this.mode = null; this.letter = null; if (this.onUnexpectedExit) this.onUnexpectedExit(code); } });
+    proc.on('exit', (code) => { exited = true; this.log('rclone saiu com código', code); if (this.proc === proc) { const L = this.letter; this.proc = null; this.mode = null; this.letter = null; if (this.onUnexpectedExit) this.onUnexpectedExit(code, L); } });
     for (let i = 0; i < 60; i++) {
       if (exited) throw new Error('rclone não conseguiu montar: ' + lastErr);
       if (await driveExists(letter)) { this.mode = 'rclone'; this.letter = letter; return { mode: 'rclone', letter }; }

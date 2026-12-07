@@ -5,6 +5,8 @@ let estado = null;
 let telaAtual = 'unidade';
 let aba = 'qr';
 let qrPedido = false;
+let caiuEscondido = false;
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const fmt = (b) => {
   if (!b) return '0 B';
@@ -85,6 +87,10 @@ function render(s) {
   $('btMontar').classList.toggle('oculto', !!m);
   $('btAbrir').classList.toggle('oculto', !m);
   $('btDesmontar').classList.toggle('oculto', !m);
+  const caiu = !!s.unidadeCaiu && !m;
+  if (!s.unidadeCaiu) caiuEscondido = false;
+  $('avisoCaiu').classList.toggle('oculto', !caiu || caiuEscondido);
+  if (s.ultimaLetra) $('avisoCaiuLetra').textContent = s.ultimaLetra + ':';
   $('letra').disabled = !!m;
   const sel = $('letra');
   const letras = [...new Set([...(m ? [m.letter] : []), ...s.freeLetters])].sort();
@@ -125,6 +131,29 @@ function render(s) {
   log.textContent = s.log.join('\n');
   if (fim) log.scrollTop = log.scrollHeight;
 }
+
+// ---------- ações rápidas e seções das Opções ----------
+function irPara(tela, alvo) {
+  document.querySelectorAll('.nav').forEach((x) => { x.classList.toggle('ativo', x.dataset.tela === tela); if (x.dataset.tela === tela) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+  telaAtual = tela;
+  if (tela === 'opcoes') carregarOpcoes();
+  if (estado) render(estado);
+  if (alvo) {
+    const el = document.getElementById(alvo);
+    if (!el) return;
+    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    el.classList.add('destaque');
+    setTimeout(() => el.classList.remove('destaque'), 1800);
+  }
+}
+document.querySelectorAll('.rapida').forEach((b) => b.addEventListener('click', () => { const [tela, alvo] = String(b.dataset.ir || '').split(':'); irPara(tela, alvo); }));
+document.querySelectorAll('.opc-chip').forEach((c) => c.addEventListener('click', () => {
+  document.querySelectorAll('.opc-chip').forEach((x) => { x.classList.toggle('ativo', x === c); if (x === c) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+  const el = document.getElementById(c.dataset.alvo);
+  if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}));
+$('btRemontar').onclick = async () => { toast('Remontando a unidade...'); if (await chamar($('btRemontar'), 'montar', $('letra').value || 'G')) toast('Unidade montada! Abra o Explorador de Arquivos.'); };
+$('btIgnorarCaiu').onclick = () => { caiuEscondido = true; if (estado) render(estado); };
 
 // ---------- eventos ----------
 document.querySelectorAll('.nav').forEach((b) => b.addEventListener('click', async () => {
@@ -211,6 +240,7 @@ async function carregarOpcoes() {
   $('optCache').value = o.cacheSizeGB;
   $('optMiniaturas').checked = o.miniaturas;
   $('optMontaRede').checked = o.montaRede !== false;
+  $('optRemontar').checked = o.autoRemount !== false;
   $('infoAtualizacao').textContent = 'Versão ' + (o.version || '?') + (o.hasGhToken ? ' · token configurado' : ' · token não configurado (atualizações manuais)') + (o.portable ? ' · versão portátil (atualização manual)' : ' · versão instalada');
 }
 $('btSalvarToken').onclick = async () => {
@@ -220,7 +250,7 @@ $('btSalvarToken').onclick = async () => {
 $('btVerificarAtualizacao').onclick = async () => { await api.verificarAtualizacao(); };
 $('btCriarTokenGh').onclick = () => api.abrirTokenGh();
 $('btSalvarOpc').onclick = async () => {
-  if (await chamar($('btSalvarOpc'), 'salvarOpcoes', { autoMount: $('optAutoMount').checked, autoStart: $('optAutoStart').checked, cacheSizeGB: Number($('optCache').value), montaRede: $('optMontaRede').checked, miniaturas: $('optMiniaturas').checked })) toast('Opções salvas.');
+  if (await chamar($('btSalvarOpc'), 'salvarOpcoes', { autoMount: $('optAutoMount').checked, autoStart: $('optAutoStart').checked, cacheSizeGB: Number($('optCache').value), montaRede: $('optMontaRede').checked, autoRemount: $('optRemontar').checked, miniaturas: $('optMiniaturas').checked })) toast('Opções salvas.');
 };
 $('btBackup').onclick = async () => { if (await chamar($('btBackup'), 'backup')) toast('Índice salvo no canal.'); };
 $('btCriarPastasPadrao').onclick = async () => {

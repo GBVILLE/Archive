@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const { IndexStore } = require('./index-store');
 const { TelegramStorage } = require('./telegram');
 const { DriveServer, PART_SIZE } = require('./webdav');
-const { Mounter, winfspInstalled, freeLetters } = require('./mount');
+const { Mounter, winfspInstalled, freeLetters, driveExists } = require('./mount');
 const { lerChave } = require('./api-key');
 const QRCode = require('qrcode');
 const { importarConversas, mesclarIndices } = require('./sync');
@@ -56,7 +56,22 @@ class Engine {
     this.index = new IndexStore(path.join(dataDir, 'indice.json'));
     this.server = null;
     this.mounter = new Mounter({ rclonePath, cacheDir: path.join(this.workDir, 'cache'), log: this.log });
-    this.mounter.onUnexpectedExit = () => { this.miniaturas.parar(); this.log('A unidade foi desmontada inesperadamente.'); this._emit(); };
+    this._unidadeCaiu = false;
+    this._ultimaLetra = null;
+    this._desmontandoIntencional = false;
+    this._remontando = false;
+    this._vigiaT = null;
+    this._remontT = null;
+    this.mounter.onUnexpectedExit = (_code, letter) => {
+      this.miniaturas.parar();
+      if (letter) this._ultimaLetra = letter;
+      if (this._desmontandoIntencional) return; // desmonte de propósito (botão, Sair, desligar)
+      this._unidadeCaiu = true;
+      if (this.status === 'montado') this.status = 'conectado';
+      this.log('A unidade sumiu do sistema (o processo de montagem encerrou).');
+      this._emit();
+      this._agendarRemontagem();
+    };
     this.miniaturas = new Miniaturas({ dir: dataDir, index: this.index, letra: () => (this.mounter.mode === 'rclone' ? this.mounter.letter : null), log: this.log, onChange: () => this._emit() });
     this.user = null;
     // reconectando | desconectado | aguardando-qr | aguardando-codigo | aguardando-senha | conectado | montado
@@ -95,6 +110,9 @@ class Engine {
       sync: this._syncInfo(),
       previas: this.tg && this.tg.previas ? this.tg.previas.info() : null,
       miniaturas: { ...this.miniaturas.info(), ligado: this.config.miniaturas === true },
+      unidadeCaiu: !!this._unidadeCaiu,
+      autoRemount: this.config.autoRemount !== false,
+      ultimaLetra: this._ultimaLetra || this.config.letter || 'G',
     };
   }
 
@@ -419,6 +437,58 @@ class Engine {
   _pararTimers() {
     this._parando = true;
     clearInterval(this._tBusca); clearInterval(this._tSync); clearTimeout(this._tSync1); clearInterval(this._tPastas); clearTimeout(this._tPastas1);
+    clearInterval(this._vigiaT); clearTimeout(this._remontT);
+  }
+
+  /** Vigia a unidade montada: se ela sumir do sistema (o app não percebe sozinho), avisa e tenta remontar. */
+  iniciarVigia(ms) {
+    clearInterval(this._vigiaT);
+    this._vigiaT = setInterval(() => this._checarUnidade().catch(() => {}), ms || 45000);
+    if (typeof this._vigiaT.unref === 'function') this._vigiaT.unref();
+  }
+
+  async _checarUnidade() {
+    const L = this.mounter.letter;
+    if (!L || this.status !== 'montado') return;
+    let ok = true;
+    try { ok = await driveExists(L); } catch { ok = true; } // falha no teste ≠ unidade morta
+    if (ok) return;
+    this._ultimaLetra = L;
+    this.miniaturas.parar();
+    try { if (this.mounter.proc) this.mounter.proc.kill(); } catch {} // enxerga zumbi e derruba
+    this.mounter.proc = null; this.mounter.mode = null; this.mounter.letter = null;
+    this.status = 'conectado';
+    this._unidadeCaiu = true;
+    this.log(`A unidade ${L}: sumiu do sistema (travada numa cópia interrompida?).`);
+    this._emit();
+    this._agendarRemontagem();
+  }
+
+  _agendarRemontagem() {
+    if (this.config.autoRemount === false) { this._emit(); return; }
+    if (this._remontando) return;
+    this._remontando = true;
+    let tentativa = 0;
+    const MAX = 3;
+    const passo = async () => {
+      tentativa += 1;
+      if (this._desmontandoIntencional || this.mounter.letter || !this.tg) { this._remontando = false; return; }
+      const L = this._ultimaLetra || this.config.letter || 'G';
+      try {
+        this.log(`Remontando a unidade (${tentativa}/${MAX})...`);
+        await this.mount(L);
+        this._unidadeCaiu = false;
+        this.log('A unidade voltou sozinha. Para arquivos gigantes, use a Transferência direta em vez do copiar/colar.');
+        this._emit();
+        this._remontando = false;
+      } catch (e) {
+        this.log('Não consegui remontar agora:', e.message || String(e));
+        if (tentativa < MAX) this._remontT = setTimeout(() => { passo().catch(() => { this._remontando = false; }); }, 10000);
+        else { this._remontando = false; this._emit(); this.log('Deixei de tentar. Clique em "Remontar agora" na Visão geral quando quiser.'); }
+      }
+    };
+    clearTimeout(this._remontT);
+    this._remontT = setTimeout(() => { passo().catch(() => { this._remontando = false; }); }, 6000);
   }
 
   async _startServer() {
@@ -445,6 +515,7 @@ class Engine {
     }
     const r = await this.mounter.mount({ letter: this.config.letter || 'G', port: this.server.port, token: this.token, label: 'Archive', cacheSizeGB: this.config.cacheSizeGB, networkMode: this.config.networkMode !== false });
     this.status = 'montado';
+    this._unidadeCaiu = false;
     if (r.mode === 'rclone' && this.config.miniaturas === true) this.miniaturas.iniciar();
     this.log(`Unidade ${r.letter}: montada (${r.mode === 'rclone' ? 'modo completo' : 'modo nativo'}).`);
     this._emit();
@@ -452,6 +523,9 @@ class Engine {
   }
 
   async unmount() {
+    this._desmontandoIntencional = true;
+    setTimeout(() => { this._desmontandoIntencional = false; }, 15000);
+    this._unidadeCaiu = false;
     this.miniaturas.parar();
     await this.mounter.unmount();
     if (this.status === 'montado') this.status = 'conectado';
@@ -592,6 +666,7 @@ class Engine {
   }
 
   async shutdown() {
+    this._desmontandoIntencional = true;
     this._pararTimers();
     this.miniaturas.parar();
     await this.mounter.unmount().catch(() => {});

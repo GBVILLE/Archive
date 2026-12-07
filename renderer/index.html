@@ -15,8 +15,10 @@
     <div><b>GBVILLE | Archive 📂</b><small>Acervo privado</small></div>
   </div>
   <nav aria-label="Navegação principal">
+    <p class="nav-titulo">Seu acervo</p>
     <button class="nav ativo" data-tela="unidade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11Z"/><path d="M4 9h16"/></svg><span>Visão geral</span></button>
     <button class="nav" data-tela="sync"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M17 4v4h4"/><path d="M7 20v-4H3"/></svg><span>Sincronizar</span></button>
+    <p class="nav-titulo">Sistema</p>
     <button class="nav" data-tela="opcoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 17h16"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg><span>Opções</span></button>
     <button class="nav" data-tela="registro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h5"/></svg><span>Registro</span></button>
   </nav>
@@ -40,6 +42,7 @@
 
   <!-- Login: QR Code ou telefone -->
   <section id="telaLogin" class="tela oculto">
+    <p class="kicker">Entrar</p>
     <h1>Entrar com segurança</h1>
     <p class="sub">Use sua conta do Telegram. Depois do login, o canal privado <b>GBVILLE | Archive 📂</b> é criado automaticamente e a unidade fica pronta.</p>
     <div class="cartao oculto" id="cardChave">
@@ -94,8 +97,17 @@
     </div>
   </section>
 
-  <!-- Painel -->
+  <!-- Visão geral -->
   <section id="telaUnidade" class="tela oculto">
+    <div class="aviso-caiu oculto" id="avisoCaiu" role="alert">
+      <div class="aviso-caiu-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v5"/><path d="M12 17h.01"/></svg></div>
+      <div class="aviso-caiu-texto">
+        <b>A unidade sumiu do sistema</b>
+        <p>A letra <b id="avisoCaiuLetra">G:</b> não existe mais no Windows — normalmente é cópia interrompida ou travada. Se a opção “Remontar sozinho” estiver ligada (padrão), o app já tenta de volta; o botão abaixo resolve na mão.</p>
+      </div>
+      <div class="acoes aviso-caiu-acoes"><button class="prim" id="btRemontar">Remontar agora</button><button class="sec" id="btIgnorarCaiu">Agora não</button></div>
+    </div>
+
     <div class="disco" id="disco">
       <div class="disco-icone"><img src="../assets/archive.svg" alt=""></div>
       <div class="disco-info">
@@ -112,6 +124,21 @@
       </div>
     </div>
 
+    <div class="rapidas" aria-label="Ações rápidas">
+      <button class="rapida" data-ir="opcoes:sec-direto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        <span><b>Enviar arquivos</b><small>Transferência direta, sem passar pelo C:</small></span>
+      </button>
+      <button class="rapida" data-ir="opcoes:sec-disco">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7.5" ry="3"/><path d="M4.5 6.5v11c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-11"/><path d="M4.5 12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3"/></svg>
+        <span><b>Limpar o C:</b><small>Ver o que o app ocupou e limpar com 1 clique</small></span>
+      </button>
+      <button class="rapida" data-ir="sync">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M17 4v4h4"/><path d="M7 20v-4H3"/></svg>
+        <span><b>Sincronizar</b><small>Trazer o que chegou no Telegram para a unidade</small></span>
+      </button>
+    </div>
+
     <div class="grade">
       <div class="numero"><b id="nArq">0</b><span>arquivos</span></div>
       <div class="numero"><b id="nPastas">0</b><span>pastas</span></div>
@@ -122,12 +149,13 @@
     <div class="dica-panel" role="note">
       <div class="dica-icon">i</div>
       <div>
-        <b>Antes de instalar jogos e programas</b>
-        <p>A unidade é o seu acervo no Telegram — não um disco para rodar coisa em cima. Para instalar: use a <b>Transferência direta</b> (manda o instalador pro acervo) ou copie para o <b>D:</b>/<b>C:</b> e instale de lá. Nunca execute nada direto da G:.</p>
+        <b>O que a unidade faz (e o que ela não faz)</b>
+        <p><b>Faz:</b> guardar e recuperar arquivos, instalar <u>de lá do acervo</u> para outro disco. <b>Não faz:</b> rodar jogos, programas ou DAWs direto dela, nem receber cópias gigantes sem dor (arquivos &gt; 2 GB: use <b>Opções → Transferência direta</b>). Unidade de instalação e execução: <b>D:</b> ou <b>C:</b>.</p>
       </div>
     </div>
 
     <div class="cartao">
+      <p class="kicker">Agora</p>
       <h2>Transferências</h2>
       <div id="atividade" class="atividade"><p class="vazio">Nenhuma transferência agora.</p></div>
     </div>
@@ -137,7 +165,9 @@
     </div>
   </section>
 
+  <!-- Sincronizar -->
   <section id="telaSync" class="tela oculto">
+    <p class="kicker">Telegram → unidade</p>
     <h1>Sincronizar</h1>
     <p class="sub">Traz para a unidade os arquivos que você já tem no Telegram, organizados em pastas. Nada é reenviado nem ocupa espaço extra.</p>
     <div class="cartao">
@@ -175,86 +205,125 @@
     </div>
   </section>
 
+  <!-- Opções (agrupadas) -->
   <section id="telaOpcoes" class="tela oculto">
+    <p class="kicker">Ajustes</p>
     <h1>Opções</h1>
-    <div class="cartao">
-      <label class="chave"><input type="checkbox" id="optAutoMount"> Montar a unidade automaticamente ao abrir</label>
-      <label class="chave"><input type="checkbox" id="optAutoStart"> Iniciar com o Windows (minimizado na bandeja)</label>
-      <label class="chave"><input type="checkbox" id="optMontaRede"> Montar como unidade de rede (recomendado para programas)</label>
-      <p class="dica">Pode corrigir o erro <b>ShellExecuteEx code 1005</b> e reduz as varreduras automáticas. Se algum programa exigir unidade fixa, desmarque.</p>
-      <label>Cache local máximo (GB)<input id="optCache" type="number" min="1" max="500"></label>
-      <p class="dica">Cópias locais dos últimos arquivos abertos, para abrirem rápido. <b>Diminua para 10</b> e o seu C: agradece. Muda na próxima montagem.</p>
-      <h2>Miniaturas e prévias</h2>
-      <p class="dica">Guarda só o comecinho de cada arquivo — o que o Windows precisa para mostrar ícone e miniatura — para as pastas abrirem rápido. Usa no máximo 1 GB.</p>
-      <p class="dica" id="infoPrevias"></p>
-      <h2>Ícones e miniaturas</h2>
-      <label class="chave"><input type="checkbox" id="optMiniaturas"> Pré-carregar ícones e miniaturas de toda a unidade em segundo plano</label>
-      <p class="dica">Prepara aos poucos, sem atrapalhar, os ícones de programas e as miniaturas de fotos, vídeos, PDF, livros e documentos. O Windows guarda tudo, então as pastas já abrem com os ícones prontos — até depois de reiniciar. A pasta que você abre passa na frente.</p>
-      <p class="dica" id="infoMiniaturas"></p>
-      <div class="acoes"><button class="prim" id="btSalvarOpc">Salvar</button><button class="sec" id="btLimparPrevias">Limpar cache de carregamento</button></div>
-    </div>
-    <div class="cartao">
-      <h2>Espaço em disco</h2>
-      <p class="dica">Mostra quanto cada parte do app ocupa no seu disco — o cache enche rápido quando arquivos passam pela unidade — e limpa com um clique. Só apaga cópias locais descartáveis; nada do que está no Telegram é tocado.</p>
-      <div class="acoes"><button class="sec" id="btAnalisarDisco">Analisar espaço</button></div>
-      <div id="espacoDrives" class="espaco-drives"></div>
-      <div id="espacoLista" class="espaco-lista"><p class="vazio">Clique em “Analisar espaço” para ver o que está ocupando o disco, do maior para o menor.</p></div>
-      <div class="acoes">
-        <button class="sec" id="btLimparCacheDisco">Limpar cache (rclone)</button>
-        <button class="sec" id="btLimparTempDisco">Limpar temporários (.part)</button>
-        <button class="perigo" id="btLimparTudoDisco">Limpar tudo</button>
+    <nav class="opc-nav" aria-label="Seções das opções">
+      <button class="opc-chip ativo" data-alvo="sec-geral">Geral</button>
+      <button class="opc-chip" data-alvo="sec-unidade">Unidade e cache</button>
+      <button class="opc-chip" data-alvo="sec-direto">Transferência direta</button>
+      <button class="opc-chip" data-alvo="sec-disco">Disco e limpeza</button>
+      <button class="opc-chip" data-alvo="sec-atualizacoes">Atualizações</button>
+      <button class="opc-chip" data-alvo="sec-conta">Conta e dados</button>
+    </nav>
+
+    <section class="opcao-grupo" id="sec-geral" aria-label="Geral">
+      <p class="kicker">Inicialização e ícones</p>
+      <div class="cartao">
+        <h2>Geral</h2>
+        <label class="chave"><input type="checkbox" id="optAutoMount"> Montar a unidade automaticamente ao abrir</label>
+        <label class="chave"><input type="checkbox" id="optAutoStart"> Iniciar com o Windows (minimizado na bandeja)</label>
+        <div class="divisor"></div>
+        <p class="kicker subkicker">Miniaturas e prévias</p>
+        <p class="dica">Guarda só o comecinho de cada arquivo — o que o Windows precisa para mostrar ícone e miniatura — para as pastas abrirem rápido. Usa no máximo 1 GB. <span id="infoPrevias"></span></p>
+        <label class="chave"><input type="checkbox" id="optMiniaturas"> Pré-carregar ícones e miniaturas de toda a unidade em segundo plano</label>
+        <p class="dica">Prepara aos poucos, sem atrapalhar, os ícones de programas e as miniaturas de fotos, vídeos, PDF, livros e documentos. O Windows guarda tudo, então as pastas já abrem com os ícones prontos — até depois de reiniciar. A pasta que você abre passa na frente. <span id="infoMiniaturas"></span></p>
+        <div class="acoes"><button class="sec" id="btLimparPrevias">Limpar cache de carregamento</button></div>
       </div>
-      <p class="dica" id="infoDisco"></p>
-    </div>
+    </section>
 
-    <div class="cartao">
-      <h2>Transferência direta — sem passar pelo C:</h2>
-      <p class="dica">Envie arquivos de <b>qualquer disco</b> direto para o seu Archive. O arquivo vai do disco onde ele está para o Telegram — sem a unidade G: e sem encher o C:. Arquivos maiores que ~1,9 GB são divididos sozinhos em partes.</p>
-      <label>Pasta de destino na unidade<input id="destinoDireto" placeholder="/ — raiz (ou ex.: /Jogos)" spellcheck="false" autocomplete="off"></label>
-      <p class="dica">Use uma pasta que já exista na unidade (pastas viram canais privados). Vazio = a raiz, no canal principal.</p>
-      <div class="acoes"><button class="prim" id="btEnviarDireto">Escolher arquivos e enviar…</button></div>
-      <p class="dica" id="infoDireto"></p>
-      <h2 class="sep">Onde fica o cache e os temporários</h2>
-      <p class="dica">É a pasta de trabalho do app: cópias de leitura/escrita e partes em trânsito. Aponte para o <b>D:</b> (ou outro disco grande) e o C: fica livre até baixando jogos inteiros.</p>
-      <p class="dica caminho resalta" id="infoTrabalho">Pasta atual: carregando…</p>
-      <p class="dica" id="infoTrabalhoLivre"></p>
-      <div class="acoes"><button class="sec" id="btEscolherTrabalho">Escolher pasta…</button><button class="sec" id="btPadraoTrabalho">Voltar ao padrão</button></div>
-      <p class="dica">Vale para <b>novas</b> transferências; o cache passa a usar a pasta nova na próxima montagem. A limpeza do C: continua valendo para a pasta antiga.</p>
-    </div>
-
-    <div class="cartao">
-      <h2>Atualizações automáticas</h2>
-      <p class="dica">O GBVILLE | Archive 📂 confere ao abrir se existe versão nova no <b>seu</b> repositório e instala sozinho. Precisa de um token só seu, somente leitura, só no repositório <b>Archive</b>:</p>
-      <ol class="passos">
-        <li>No GitHub: foto de perfil → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
-        <li>Em <b>Repository access</b>: <b>Only select repositories</b> → <b>Archive</b>.</li>
-        <li>Em <b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>: <b>Read-only</b>. Nada mais.</li>
-        <li>Gere, copie e cole aqui (fica cifrado no seu PC; nunca vai para o repositório).</li>
-      </ol>
-      <label>Token do GitHub<input id="tokenGh" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></label>
-      <div class="acoes"><button class="prim" id="btSalvarToken">Salvar token</button><button class="sec" id="btVerificarAtualizacao">Verificar agora</button><button class="sec" id="btCriarTokenGh">Criar token fine-grained</button></div>
-      <p class="dica" id="infoAtualizacao"></p>
-    </div>
-    <div class="cartao">
-      <h2>Pastas da unidade</h2>
-      <p class="dica">Cria ou verifica <b>Músicas</b>, <b>Vídeos</b>, <b>Imagens</b>, <b>Documentos</b> e <b>Downloads</b> na raiz da unidade. Tenta aplicar o ícone do Windows em cada pasta usando <code>desktop.ini</code>. O Windows pode não respeitar isso em unidade WinFsp; se existir, um <code>desktop.ini</code> seu é preservado.</p>
-      <div class="acoes"><button class="sec" id="btCriarPastasPadrao">Criar e aplicar ícones</button></div>
-      <p class="dica" id="infoPastasPadrao"></p>
-    </div>
-
-    <div class="cartao">
-      <h2>Conta e dados</h2>
-      <p class="dica">Os arquivos ficam no canal privado <b id="nomeCanal">GBVILLE | Archive 📂</b>. O índice (nomes e pastas) é salvo também no canal, fixado.</p>
-      <div class="acoes">
-        <button class="sec" id="btBackup">Salvar índice no Telegram agora</button>
-        <button class="sec" id="btDados">Abrir pasta de dados</button>
-        <button class="perigo" id="btSair">Sair da conta</button>
+    <section class="opcao-grupo" id="sec-unidade" aria-label="Unidade e cache">
+      <p class="kicker">Unidade e cache</p>
+      <div class="cartao">
+        <h2>Como a unidade se comporta</h2>
+        <label class="chave"><input type="checkbox" id="optMontaRede"> Montar como unidade de rede (recomendado para programas)</label>
+        <p class="dica">Pode corrigir o erro <b>ShellExecuteEx code 1005</b> e reduz as varreduras automáticas. Se algum programa exigir unidade fixa, desmarque.</p>
+        <label class="chave"><input type="checkbox" id="optRemontar"> Remontar sozinho se a unidade cair (recomendado)</label>
+        <p class="dica">Se a letra sumir do Windows (cópia interrompida, trava do disco virtual), o app avisa na tela e na bandeja — e tenta remontar até 3 vezes sozinho.</p>
+        <label>Cache local máximo (GB)<input id="optCache" type="number" min="1" max="500"></label>
+        <p class="dica">Cópias locais dos últimos arquivos abertos, para abrirem rápido. <b>Diminua para 10</b> e o seu C: agradece. Muda na próxima montagem.</p>
+        <div class="divisor"></div>
+        <p class="kicker subkicker">Onde fica o cache e os temporários</p>
+        <p class="dica">É a pasta de trabalho do app: cópias de leitura/escrita e partes em trânsito. Aponte para o <b>D:</b> (ou outro disco grande) e o C: fica livre até baixando jogos inteiros.</p>
+        <p class="dica caminho resalta" id="infoTrabalho">Pasta atual: carregando…</p>
+        <p class="dica" id="infoTrabalhoLivre"></p>
+        <div class="acoes"><button class="sec" id="btEscolherTrabalho">Escolher pasta…</button><button class="sec" id="btPadraoTrabalho">Voltar ao padrão</button></div>
+        <p class="dica">Vale para <b>novas</b> transferências; o cache passa a usar a pasta nova na próxima montagem. A limpeza do C: continua valendo para a pasta antiga.</p>
+        <div class="divisor"></div>
+        <p class="kicker subkicker">Pastas padrão da unidade</p>
+        <p class="dica">Cria ou verifica <b>Músicas</b>, <b>Vídeos</b>, <b>Imagens</b>, <b>Documentos</b> e <b>Downloads</b> na raiz da unidade. Tenta aplicar o ícone do Windows em cada pasta usando <code>desktop.ini</code>. O Windows pode não respeitar isso em unidade WinFsp; se existir, um <code>desktop.ini</code> seu é preservado.</p>
+        <div class="acoes"><button class="sec" id="btCriarPastasPadrao">Criar e aplicar ícones</button></div>
+        <p class="dica" id="infoPastasPadrao"></p>
       </div>
-    </div>
+    </section>
+
+    <section class="opcao-grupo" id="sec-direto" aria-label="Transferência direta">
+      <p class="kicker">Sem passar pelo C:</p>
+      <div class="cartao">
+        <h2>Transferência direta</h2>
+        <p class="dica">Envie arquivos de <b>qualquer disco</b> direto para o seu Archive. O arquivo vai do disco onde ele está para o Telegram — sem a unidade G: e sem encher o C:. Arquivos maiores que ~1,9 GB são divididos sozinhos em partes. <b>Este é o caminho certo para jogos, ISOs e projetos de áudio grandes.</b></p>
+        <label>Pasta de destino na unidade<input id="destinoDireto" placeholder="/ — raiz (ou ex.: /Jogos)" spellcheck="false" autocomplete="off"></label>
+        <p class="dica">Use uma pasta que já exista na unidade (pastas viram canais privados). Vazio = a raiz, no canal principal.</p>
+        <div class="acoes"><button class="prim" id="btEnviarDireto">Escolher arquivos e enviar…</button></div>
+        <p class="dica" id="infoDireto"></p>
+      </div>
+    </section>
+
+    <section class="opcao-grupo" id="sec-disco" aria-label="Disco e limpeza">
+      <p class="kicker">Espaço em disco</p>
+      <div class="cartao">
+        <h2>Disco e limpeza</h2>
+        <p class="dica">Mostra quanto cada parte do app ocupa no seu disco — o cache enche rápido quando arquivos passam pela unidade — e limpa com um clique. Só apaga cópias locais descartáveis; nada do que está no Telegram é tocado.</p>
+        <div class="acoes"><button class="sec" id="btAnalisarDisco">Analisar espaço</button></div>
+        <div id="espacoDrives" class="espaco-drives"></div>
+        <div id="espacoLista" class="espaco-lista"><p class="vazio">Clique em “Analisar espaço” para ver o que está ocupando o disco, do maior para o menor.</p></div>
+        <div class="acoes">
+          <button class="sec" id="btLimparCacheDisco">Limpar cache (rclone)</button>
+          <button class="sec" id="btLimparTempDisco">Limpar temporários (.part)</button>
+          <button class="perigo" id="btLimparTudoDisco">Limpar tudo</button>
+        </div>
+        <p class="dica" id="infoDisco"></p>
+      </div>
+    </section>
+
+    <section class="opcao-grupo" id="sec-atualizacoes" aria-label="Atualizações">
+      <p class="kicker">Manutenção</p>
+      <div class="cartao">
+        <h2>Atualizações automáticas</h2>
+        <p class="dica">O GBVILLE | Archive 📂 confere ao abrir se existe versão nova no <b>seu</b> repositório e instala sozinho. Precisa de um token só seu, somente leitura, só no repositório <b>Archive</b>:</p>
+        <ol class="passos">
+          <li>No GitHub: foto de perfil → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+          <li>Em <b>Repository access</b>: <b>Only select repositories</b> → <b>Archive</b>.</li>
+          <li>Em <b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>: <b>Read-only</b>. Nada mais.</li>
+          <li>Gere, copie e cole aqui (fica cifrado no seu PC; nunca vai para o repositório).</li>
+        </ol>
+        <label>Token do GitHub<input id="tokenGh" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></label>
+        <div class="acoes"><button class="prim" id="btSalvarToken">Salvar token</button><button class="sec" id="btVerificarAtualizacao">Verificar agora</button><button class="sec" id="btCriarTokenGh">Criar token fine-grained</button></div>
+        <p class="dica" id="infoAtualizacao"></p>
+      </div>
+    </section>
+
+    <section class="opcao-grupo" id="sec-conta" aria-label="Conta e dados">
+      <p class="kicker">Conta</p>
+      <div class="cartao">
+        <h2>Conta e dados</h2>
+        <p class="dica">Os arquivos ficam no canal privado <b id="nomeCanal">GBVILLE | Archive 📂</b>. O índice (nomes e pastas) é salvo também no canal, fixado.</p>
+        <div class="acoes">
+          <button class="sec" id="btBackup">Salvar índice no Telegram agora</button>
+          <button class="sec" id="btDados">Abrir pasta de dados</button>
+          <button class="perigo" id="btSair">Sair da conta</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="savebar"><span>Vale para as opções marcadas acima. O cache e a unidade usam o novo valor na próxima montagem.</span><button class="prim" id="btSalvarOpc">Salvar opções</button></div>
   </section>
 
   <section id="telaRegistro" class="tela oculto">
+    <p class="kicker">Diagnóstico</p>
     <h1>Registro</h1>
+    <p class="sub">Últimas linhas do que o app fez e viu. O arquivo completo fica em <code>dados\registro.log</code> (use “Abrir pasta de dados” nas Opções → Conta e dados).</p>
     <pre id="log" class="log"></pre>
   </section>
 
