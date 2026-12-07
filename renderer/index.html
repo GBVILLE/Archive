@@ -213,6 +213,7 @@
       <button class="opc-chip ativo" data-alvo="sec-geral">Geral</button>
       <button class="opc-chip" data-alvo="sec-unidade">Unidade e cache</button>
       <button class="opc-chip" data-alvo="sec-direto">Transferência direta</button>
+      <button class="opc-chip" data-alvo="sec-nuvem">Outra nuvem</button>
       <button class="opc-chip" data-alvo="sec-disco">Disco e limpeza</button>
       <button class="opc-chip" data-alvo="sec-atualizacoes">Atualizações</button>
       <button class="opc-chip" data-alvo="sec-conta">Conta e dados</button>
@@ -267,6 +268,24 @@
         <p class="dica">Use uma pasta que já exista na unidade (pastas viram canais privados). Vazio = a raiz, no canal principal.</p>
         <div class="acoes"><button class="prim" id="btEnviarDireto">Escolher arquivos e enviar…</button></div>
         <p class="dica" id="infoDireto"></p>
+      </div>
+    </section>
+
+    <section class="opcao-grupo" id="sec-nuvem" aria-label="Outra nuvem">
+      <p class="kicker">Segunda unidade · opcional</p>
+      <div class="cartao">
+        <h2>Uma segunda unidade, com a SUA nuvem</h2>
+        <p class="dica">Monte <b>qualquer nuvem compatível com o rclone</b> — Google Drive (15 GB grátis), Nextcloud, Backblaze B2, OneDrive… — como uma letra extra do Windows. Os arquivos ficam exatamente onde estão na nuvem: não há índice, sincronização nem canais do GBVILLE | Archive 📂 — é a nuvem crua, com a velocidade e os limites dela. <b>Não roda jogos nem DAWs</b> (mesma limitação de qualquer disco virtual). O ganho: upload retomável de arquivos grandes, sem as amarras da ponte local.</p>
+        <div class="acoes"><button class="sec" id="btNuvemCriar">Abrir assistente rclone…</button></div>
+        <p class="dica">No assistente: <b>n</b> (novo remote) → nome (ex.: <b>gdrive</b>) → tipo (ex.: <b>drive</b>) — e siga as perguntas até a conta abrir no navegador. Para o Google Drive, crie a sua <b>client_id gratuita</b> no Google Cloud Console (15 GB grátis; com credenciais próprias o limite de velocidade some) e cole no assistente quando ele pedir. Dica: no terminal aberto aqui, <b>rclone authorize drive</b> também funciona.</p>
+        <label>Nome do remote<input id="nuvemRemote" placeholder="ex.: gdrive" autocomplete="off" spellcheck="false"></label>
+        <label>Letra da segunda unidade<select id="nuvemLetra"></select></label>
+        <div class="acoes">
+          <button class="sec" id="btNuvemTestar">Testar conexão</button>
+          <button class="prim" id="btNuvemMontar">Montar nuvem</button>
+          <button class="sec oculto" id="btNuvemDesmontar">Desmontar</button>
+        </div>
+        <p class="dica" id="infoNuvem">Verificando…</p>
       </div>
     </section>
 

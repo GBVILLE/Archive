@@ -15,6 +15,15 @@
 
 Sem release ainda? Aba **Actions** → último build verde → **Artifacts** → `gbville-archive`.
 
+## O que há de novo na 1.4.0
+
+- **Outra nuvem (opcional)**: monte qualquer remoto compatível com o **rclone** — **Google Drive** (15 GB grátis, com a sua client_id), **Nextcloud** (o seu próprio servidor), **Backblaze B2**, OneDrive… — como uma letra extra do Windows. É uma unidade **crua**: os arquivos ficam exatamente onde estão na nuvem, sem índice, sync nem canais do GBVILLE | Archive 📂. Abre o assistente do rclone pelo próprio app (Opções → Outra nuvem → “Abrir assistente rclone…”); o app testa a conexão, monta e desmonta. **Não serve para rodar jogos/DAWs** — é disco virtual como todos; o ganho real: **upload retomável de arquivos grandes** e nuvem de verdade a custo zero.
+- **Transferências gigantes EM PARALELO**: as partes de ~1,9 GB passam a subir **3 de cada vez** (era uma por uma, uma fila lenta) pelo caminho da unidade **e** pela Transferência direta. Para arquivos grandes, a espera pode cair bastante — mas nada ultrapassa o teto da sua internet nem a velocidade do lado da nuvem.
+- **Desligar com segurança**: a pergunta de confirmação na saída agora mostra **quantos GB faltam subir** para o Telegram antes de realmente sair.
+- **Nome padronizado** daí onde der: GBVILLE | Archive 📂 sempre com maiúsculas, traço e emoji — é a identidade do programa.
+
+> Limites honestos: o jogo/DAW **não** roda de nuvem virtual nenhum (nem desta). O Google Drive exige a sua própria client_id do Google Cloud Console (15 GB grátis; sem ela o pedido de API cai num limite compartilhado). E a velocidade máxima ainda é a da sua conexão — o paralelismo ajuda, não faz milagre.
+
 ## O que há de novo na 1.0.5
 
 - **A unidade caiu? O app agora avisa de verdade.** Se a letra sumir do Windows (cópia interrompida/travada), a Visão geral e a bandeja avisam, e o app **remonta sozinho** (até 3 tentativas; desligável em Opções → Unidade e cache). Antes, a tela dizia “montado” e a unidade não existia.

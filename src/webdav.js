@@ -282,19 +282,40 @@ class DriveServer {
     let ref = null;
     try {
       ref = this.ganchos.canalPara ? await this.ganchos.canalPara(p) : null;
-      let sent = 0;
-      for (let i = 0; i < files.length; i++) {
-        const st = fs.statSync(files[i]);
-        if (st.size === 0) continue;
-        const partName = files.length > 1 ? `${name}.parte${String(i + 1).padStart(3, '0')}` : name;
-        const caption = `📁 ${p}${files.length > 1 ? ` (parte ${i + 1}/${files.length})` : ''}`;
-        const r = await this.storage.uploadFile(files[i], partName, caption, (frac) => { tUp.done = sent + Math.round(frac * st.size); }, ref);
-        sent += st.size;
-        parts.push(ref ? { msgId: r.msgId, size: st.size, chat: ref, dono: true } : { msgId: r.msgId, size: st.size });
-      }
+      // partes de ~1,9 GB sobem em PARALELO (3 de cada vez): a maior espera é o upload de cada parte;
+      // uma por vez transforma multi-GB em fila de horas. Ordem do índice preservada (partes[i]).
+      const PARALELO = Math.max(1, Number(process.env.GB_UPLOAD_PARALELO) || 3);
+      const partes = files.map((f, i) => ({ f, i, st: fs.statSync(f) })).filter((x) => x.st.size > 0);
+      const progresso = new Array(files.length).fill(0);
+      const atualizar = () => { tUp.done = Math.min(total, progresso.reduce((a, b) => a + b, 0)); };
+      let falha = null;
+      let cursor = 0;
+      const trabalhador = async () => {
+        while (true) {
+          if (falha) return;
+          const idx = cursor; cursor += 1;
+          if (idx >= partes.length) return;
+          const { f, i, st } = partes[idx];
+          const partName = files.length > 1 ? `${name}.parte${String(i + 1).padStart(3, '0')}` : name;
+          const caption = `📁 ${p}${files.length > 1 ? ` (parte ${i + 1}/${files.length})` : ''}`;
+          try {
+            const r = await this.storage.uploadFile(f, partName, caption, (frac) => { progresso[i] = Math.round(Number(frac) * st.size); atualizar(); }, ref);
+            progresso[i] = st.size;
+            atualizar();
+            parts[i] = ref ? { msgId: r.msgId, size: st.size, chat: ref, dono: true } : { msgId: r.msgId, size: st.size };
+          } catch (e) {
+            if (!falha) falha = e;
+          }
+        }
+      };
+      const trilhas = [];
+      for (let t = 0; t < Math.min(PARALELO, partes.length); t++) trilhas.push(trabalhador());
+      await Promise.all(trilhas);
+      if (falha) throw falha;
+      for (let i = parts.length - 1; i >= 0; i--) if (!parts[i]) parts.splice(i, 1);
     } catch (e) {
       // desfaz o que já subiu
-      if (parts.length) this.storage.deleteMessages(parts.map((x) => x.msgId), ref).catch(() => {});
+      if (parts.length) this.storage.deleteMessages(parts.filter(Boolean).map((x) => x.msgId), ref).catch(() => {});
       throw e;
     } finally {
       this._untrack(tUp);

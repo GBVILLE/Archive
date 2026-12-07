@@ -41,4 +41,10 @@ contextBridge.exposeInMainWorld('api', {
   opcoes: call('opcoes'),
   salvarOpcoes: call('salvarOpcoes'),
   aoMudarEstado: (fn) => ipcRenderer.on('estado', (_e, s) => fn(s)),
+  nuvemInfo: call('nuvemInfo'),
+  nuvemTestar: call('nuvemTestar'),
+  nuvemMontar: call('nuvemMontar'),
+  nuvemDesmontar: call('nuvemDesmontar'),
+  nuvemListarRemotes: call('nuvemListarRemotes'),
+  nuvemCriarRemote: call('nuvemCriarRemote'),
 });

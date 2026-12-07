@@ -8,6 +8,7 @@ const { promisify } = require('util');
 const { winfspInstalled } = require('./src/mount');
 const os = require('os');
 const { checarAtualizacao, baixarInstalador } = require('./src/atualizador');
+const { Nuvem } = require('./src/nuvem');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
@@ -133,6 +134,7 @@ let engine = null;
 let quitting = false;
 let config = {};
 let caiuAvisado = false;
+let nuvem = null;
 
 function send(ch, data) { if (win && !win.isDestroyed()) win.webContents.send(ch, data); }
 
@@ -213,12 +215,15 @@ async function doMount(letter) {
 }
 
 async function quitApp() {
+  let pendentes = 0;
+  try { pendentes = engine && engine.server ? [...engine.server.active.values()].reduce((a, x) => a + Math.max(0, (x.total || 0) - (x.done || 0)), 0) : 0; } catch {}
   const busy = engine && engine.server && [...engine.server.active.values()].some((a) => a.type === 'enviando' || a.type === 'recebendo');
   if (busy) {
-    const r = await dialog.showMessageBox(win, { type: 'warning', buttons: ['Esperar', 'Sair mesmo assim'], defaultId: 0, cancelId: 0, title: 'Envio em andamento', message: 'Há arquivos sendo enviados ao Telegram. Se sair agora, eles serão reenviados na próxima vez que a unidade for montada.' });
+    const r = await dialog.showMessageBox(win, { type: 'warning', buttons: ['Esperar', 'Sair mesmo assim'], defaultId: 0, cancelId: 0, title: 'Envio em andamento', message: `Há aproximadamente ${(pendentes / 1e9).toFixed(1)} GB ainda subindo para o Telegram. Se sair agora, o que não subiu se perde.` });
     if (r.response === 0) return;
   }
   quitting = true;
+  try { if (nuvem) await nuvem.desmontar(); } catch {}
   try { await engine.shutdown(); } catch {}
   app.quit();
 }
@@ -226,6 +231,7 @@ async function quitApp() {
 app.whenReady().then(async () => {
   app.setAppUserModelId('br.com.gbville.archive');
   config = loadConfig();
+  nuvem = new Nuvem({ rclonePath, dataDir, log: (l) => { console.log(l); registrar(l); } });
   engine = new Engine({
     dataDir, rclonePath, config, workDir: (config.workDir ? String(config.workDir) : undefined),
     saveConfig: (c) => { config = c; saveConfig(c); },
@@ -509,6 +515,16 @@ ipcMain.handle('sair', wrap(async () => { await engine.logout(); }));
 ipcMain.handle('abrirDados', wrap(() => shell.openPath(dataDir)));
 ipcMain.handle('abrirTokenGh', wrap(() => shell.openExternal('https://github.com/settings/personal-access-tokens/new')));
 ipcMain.handle('criarPastasPadrao', wrap(() => criarOuVerificarPastasPadrao()));
+ipcMain.handle('nuvemInfo', wrap(() => nuvem ? nuvem.info() : { confExiste: false, montada: false, remote: '', letter: '' }));
+ipcMain.handle('nuvemTestar', wrap((remote) => nuvem.testar(remote)));
+ipcMain.handle('nuvemMontar', wrap(async ({ remote, letter } = {}) => nuvem.montar(remote, letter)));
+ipcMain.handle('nuvemDesmontar', wrap(() => nuvem.desmontar()));
+ipcMain.handle('nuvemListarRemotes', wrap(() => nuvem.listarRemotes()));
+ipcMain.handle('nuvemCriarRemote', wrap(() => {
+  spawn('cmd.exe', ['/c', 'start', '"GBVILLE | Archive 📂 — rclone"', rclonePath, 'config'], { windowsHide: false, detached: true, stdio: 'ignore' }).unref();
+  if (engine) engine.log('Assistente do rclone aberto para criar o remote da nuvem (siga as perguntas no terminal).');
+  return true;
+}));
 ipcMain.handle('opcoes', wrap(() => ({
   autoMount: config.autoMount !== false,
   autoStart: app.getLoginItemSettings().openAtLogin,

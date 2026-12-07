@@ -587,27 +587,38 @@ class Engine {
         parts.push(ref ? { msgId: r.msgId, size: r.size, chat: ref, dono: true } : { msgId: r.msgId, size: r.size });
       } else {
         const nPartes = Math.ceil(st.size / PART_SIZE);
-        let acumulado = 0;
-        for (let i = 0; i < nPartes; i++) {
-          const start = i * PART_SIZE;
-          const end = Math.min(st.size - 1, start + PART_SIZE - 1);
-          const partFile = path.join(tmp, `direto-${crypto.randomBytes(5).toString('hex')}.${i}.part`);
-          await new Promise((res, rej) => {
-            const rs = fs.createReadStream(origem, { start, end });
-            const ws = fs.createWriteStream(partFile);
-            rs.on('error', rej); ws.on('error', rej); ws.on('finish', res);
-            rs.pipe(ws);
-          });
-          try {
-            const partName = `${nome}.parte${String(i + 1).padStart(3, '0')}`;
-            const tamParte = end - start + 1;
-            const r = await this.tg.uploadFile(partFile, partName, `📁 ${destPath} (parte ${i + 1}/${nPartes})`, (f) => onProgresso && onProgresso(partName, acumulado + Math.round(tamParte * Number(f)), st.size), ref);
-            parts.push(ref ? { msgId: r.msgId, size: r.size, chat: ref, dono: true } : { msgId: r.msgId, size: r.size });
-          } finally {
+        const PARALELO = Math.max(1, Number(process.env.GB_UPLOAD_PARALELO) || 3);
+        const tamanhos = Array.from({ length: nPartes }, (_, i) => Math.min(st.size, (i + 1) * PART_SIZE) - i * PART_SIZE);
+        const fracoes = new Array(nPartes).fill(0);
+        const atualizar = () => { if (onProgresso) onProgresso(nome, Math.round(fracoes.reduce((a, b) => a + b, 0)), st.size); };
+        let falha = null;
+        let cursor = 0;
+        const trabalhador = async () => {
+          while (true) {
+            if (falha) return;
+            const i = cursor; cursor += 1;
+            if (i >= nPartes) return;
+            const start = i * PART_SIZE, end = Math.min(st.size, start + PART_SIZE);
+            const tamParte = end - start;
+            const partFile = path.join(tmp, `direto-${crypto.randomBytes(5).toString('hex')}.${i}.part`);
+            try {
+              await new Promise((res, rej) => { const rs = fs.createReadStream(origem, { start, end: end - 1 }); const ws = fs.createWriteStream(partFile); rs.on('error', rej); ws.on('error', rej); ws.on('finish', res); rs.pipe(ws); });
+            } catch (e) { if (!falha) falha = e; continue; }
+            try {
+              const partName = `${nome}.parte${String(i + 1).padStart(3, '0')}`;
+              const r = await this.tg.uploadFile(partFile, partName, `📁 ${destPath} (parte ${i + 1}/${nPartes})`, (f) => { fracoes[i] = tamParte * Number(f); atualizar(); }, ref);
+              fracoes[i] = tamParte;
+              atualizar();
+              parts[i] = ref ? { msgId: r.msgId, size: r.size, chat: ref, dono: true } : { msgId: r.msgId, size: r.size };
+            } catch (e) { if (!falha) falha = e; }
             await fs.promises.rm(partFile, { force: true }).catch(() => {});
           }
-          acumulado += end - start + 1;
-        }
+        };
+        const trilhas = [];
+        for (let t = 0; t < Math.min(PARALELO, nPartes); t++) trilhas.push(trabalhador());
+        await Promise.all(trilhas);
+        if (falha) throw falha;
+        for (const pt of parts) if (!pt) throw new Error('Uma parte do arquivo não foi enviada.');
       }
       const old = this.index.putFile(destPath, { size: st.size, parts });
       try { this.index.saveNow(); } catch {}
@@ -616,7 +627,7 @@ class Engine {
       this.log(`Envio direto: ${nome} (${(st.size / 1e9).toFixed(2)} GB, ${parts.length} parte(s)) -> ${destPath} em ${secs}s`);
       return { destino: destPath, bytes: st.size, partes: parts.length };
     } catch (e) {
-      if (parts.length) { try { await this.tg.deleteMessages(parts.map((x) => x.msgId), ref); } catch {} this.log('Envio direto revertido — nenhuma parte ficou pendurada.'); }
+      if (parts.length) { try { await this.tg.deleteMessages(parts.filter(Boolean).map((x) => x.msgId), ref); } catch {} this.log('Envio direto revertido — nenhuma parte ficou pendurada.'); }
       throw e;
     }
   }

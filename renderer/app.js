@@ -132,6 +132,35 @@ function render(s) {
   if (fim) log.scrollTop = log.scrollHeight;
 }
 
+// ---------- Outra nuvem (segunda unidade crua, opcional) ----------
+async function nuvemInfo() {
+  const info = await api.nuvemInfo();
+  if (!info || !info.ok) return;
+  const d = info.data || {};
+  $('nuvemRemote').value = d.remote || '';
+  const letras = [...new Set([...(d.letter ? [d.letter] : []), ...(estado && estado.freeLetters ? estado.freeLetters : [])])];
+  const sel = $('nuvemLetra');
+  sel.innerHTML = letras.map((L) => `<option value="${L}">${L}:</option>`).join('') || '<option value="X">X:</option>';
+  if (d.letter && [...sel.options].some((o) => o.value === d.letter)) sel.value = d.letter;
+  $('btNuvemMontar').classList.toggle('oculto', !!d.montada);
+  $('btNuvemDesmontar').classList.toggle('oculto', !d.montada);
+  $('infoNuvem').textContent = d.montada
+    ? `Montada em ${d.letter}: — unidade crua da nuvem "${d.remote}" (sem índice do Archive). Desmonte quando não for usar.`
+    : (d.confExiste ? 'Arquivo rclone-nuvem.conf encontrado. Teste a conexão e monte a unidade.' : 'Ainda não há nuvem configurada — clique "Abrir assistente rclone…" e siga o passo a passo acima.');
+}
+$('btNuvemCriar').onclick = async () => { toast('Abrindo o assistente do rclone no terminal…'); await api.nuvemCriarRemote(); };
+$('btNuvemTestar').onclick = async () => {
+  const r = await chamar($('btNuvemTestar'), 'nuvemTestar', $('nuvemRemote').value);
+  $('infoNuvem').textContent = r && r.ok ? 'Conexão OK — o remote respondeu.' : ('Falhou: ' + ((r && r.erro) || 'veja o Registro'));
+  toast(r && r.ok ? 'Conexão OK!' : 'Não consegui falar com a nuvem.', !(r && r.ok));
+};
+$('btNuvemMontar').onclick = async () => {
+  toast('Montando a nuvem…');
+  const r = await chamar($('btNuvemMontar'), 'nuvemMontar', { remote: $('nuvemRemote').value, letter: $('nuvemLetra').value });
+  if (r) { toast('Nuvem montada em ' + r.letter + ':'); nuvemInfo(); }
+};
+$('btNuvemDesmontar').onclick = async () => { const r = await chamar($('btNuvemDesmontar'), 'nuvemDesmontar'); if (r) { toast('Nuvem desmontada.'); nuvemInfo(); } };
+
 // ---------- ações rápidas e seções das Opções ----------
 function irPara(tela, alvo) {
   document.querySelectorAll('.nav').forEach((x) => { x.classList.toggle('ativo', x.dataset.tela === tela); if (x.dataset.tela === tela) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
@@ -232,6 +261,7 @@ $('btDesmontar').onclick = () => chamar($('btDesmontar'), 'desmontar');
 $('letra').addEventListener('focus', () => api.letras());
 
 async function carregarOpcoes() {
+  nuvemInfo();
   const o = await chamar(null, 'opcoes');
   trabalhoInfo();
   if (!o) return;
