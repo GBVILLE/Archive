@@ -15,6 +15,12 @@
 
 Sem release ainda? Aba **Actions** → último build verde → **Artifacts** → `gbville-archive`.
 
+## O que há de novo na 1.4.2
+
+- **Correção do sumiço após atualizar**: o nome de **arquivo** volta ao estável (`GBVILLE Archive`), porque o Windows não aceita o caractere `|` no nome de atalho/executável — por isso o 1.4.1 instalou o programa mas não criou atalho na Área de Trabalho/Menu Iniciar.
+- O nome de **exibição** continua **GBVILLE | Archive 📂** na janela, bandeja, README e no “Apps instalados” do Windows.
+- **G: só fica disponível com o app aberto e a unidade montada**; depois de reiniciar o PC, abra o GBVILLE | Archive 📂 e clique em **Montar** (ou deixe o app abrir sozinho).
+
 ## O que há de novo na 1.4.0
 
 - **Outra nuvem (opcional)**: monte qualquer remoto compatível com o **rclone** — **Google Drive** (15 GB grátis, com a sua client_id), **Nextcloud** (o seu próprio servidor), **Backblaze B2**, OneDrive… — como uma letra extra do Windows. É uma unidade **crua**: os arquivos ficam exatamente onde estão na nuvem, sem índice, sync nem canais do GBVILLE | Archive 📂. Abre o assistente do rclone pelo próprio app (Opções → Outra nuvem → “Abrir assistente rclone…”); o app testa a conexão, monta e desmonta. **Não serve para rodar jogos/DAWs** — é disco virtual como todos; o ganho real: **upload retomável de arquivos grandes** e nuvem de verdade a custo zero.

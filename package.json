@@ -1,6 +1,6 @@
 {
   "name": "gbville-archive",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "GBVILLE | Archive 📂 - Telegram como unidade de disco (G:) no Windows (uso pessoal)",
   "main": "main.js",
   "author": "GUSTAVO \"GB\" BASTOS",
@@ -13,7 +13,7 @@
   },
   "build": {
     "appId": "br.com.gbville.archive",
-    "productName": "GBVILLE | Archive 📂",
+    "productName": "GBVILLE Archive",
     "copyright": "GUSTAVO “GB” BASTOS — uso pessoal; ver LICENCA.txt",
     "files": [
       "main.js",
@@ -52,8 +52,9 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "GBVILLE | Archive 📂",
-      "artifactName": "GBVILLE-Archive-${version}-instalador.${ext}"
+      "shortcutName": "GBVILLE Archive",
+      "artifactName": "GBVILLE-Archive-${version}-instalador.${ext}",
+      "uninstallDisplayName": "GBVILLE | Archive 📂"
     },
     "portable": {
       "artifactName": "GBVILLE-Archive-${version}-portatil.${ext}"
