@@ -20,6 +20,11 @@ irm https://raw.githubusercontent.com/GBVILLE/Archive/main/instalar.ps1 | iex
 ```
 O script baixa o instalador mais recente, confere o SHA-256 publicado nas notas da release e instala. Não pede senha.
 
+## O que há de novo na 1.5.1
+
+- **Travamento do Explorador/Start ao abrir a G: mitigado de verdade**: prévia de ícones/miniaturas e pré-carregamento de pasta não podem mais enfileirar centenas de arquivos. Limite rígido: 120 itens analisados por listagem, fila de prévia no máximo 240, miniaturas em lotes de 4 e prioridade curta (120). A G: continua virtual — use-a como arquivo, não como navegação normal.
+- Se o Explorador travar com a G: aberta: feche a janela de erro, reinicie o Explorador e abra “Este Computador” de novo; nunca fixe a G: no Acesso Rápido.
+
 ## O que há de novo na 1.5.0
 
 - **Código aberto (MIT)** e repositório **público**: qualquer pessoa pode baixar e ver o código; cada instalação usa o **próprio Telegram** (como o WhatsApp: mesmo app, login de cada um).

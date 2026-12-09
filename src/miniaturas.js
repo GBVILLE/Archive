@@ -13,7 +13,7 @@ const path = require('path');
 const os = require('os');
 
 const EXT = /\.(jpe?g|png|gif|webp|bmp|heic|tiff?|mp4|mkv|mov|avi|wmv|webm|m4v|3gp|mp3|m4a|flac|wma|pdf|docx|xlsx|pptx|exe|epub|psd|svg)$/i;
-const LOTE = 8;
+const LOTE = 4;
 const SEM_RESPOSTA = 60 * 1000; // arquivo travado: pula
 const VALIDADE = 30 * 24 * 3600 * 1000; // refaz depois de 30 dias (o Windows pode ter limpado o cache dele)
 
@@ -115,7 +115,7 @@ class Miniaturas {
     const novos = arquivos.filter((n) => n.type === 'file' && EXT.test(n.path) && !this.feitos.has(chave(n))).map((n) => n.path);
     if (!novos.length) return;
     const ja = new Set(novos);
-    this.prioridade = novos.concat(this.prioridade.filter((p) => !ja.has(p))).slice(0, 500);
+    this.prioridade = novos.concat(this.prioridade.filter((p) => !ja.has(p))).slice(0, 120);
     if (!this.proc) { clearTimeout(this._t1); this._t1 = setTimeout(() => this._ciclo(), 3000); }
   }
 
