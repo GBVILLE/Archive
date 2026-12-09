@@ -133,9 +133,6 @@ button:disabled { opacity: .55; cursor: wait; }
 .numero b { display: block; color: var(--texto); font-size: 25px; line-height: 1.15; }
 .numero span { display: block; margin-top: 4px; color: var(--suave); font-size: 12px; }
 .numero:nth-child(1) { border-color: var(--marca); }
-.dica-panel { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--raio); background: var(--superficie-2); border: 1px solid #2e2438; color: #cbb3f5; }
-.dica-panel p { margin: 4px 0 0; color: #a99ac4; font-size: 12.5px; }
-.dica-icon { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 999px; background: var(--marca-suave); color: var(--marca); font-weight: 900; }
 
 /* ---------- transferências / login ---------- */
 .atividade { display: flex; flex-direction: column; gap: 8px; }
@@ -259,25 +256,22 @@ nav .nav-titulo:not(:first-child) { margin-top: 16px; }
 @keyframes avisoCaiuPulso { 0%, 100% { box-shadow: 0 0 0 0 rgba(252,211,77,.0); } 50% { box-shadow: 0 0 0 5px rgba(252,211,77,.22); } }
 
 /* Opções: chip-nav das seções */
-.opc-nav { position: sticky; top: 0; z-index: 4; display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 12px; margin: -6px -2px 0; background: linear-gradient(var(--fundo) 78%, rgba(14,16,20,0)); scrollbar-width: none; }
-.opc-nav::-webkit-scrollbar { display: none; }
-.opc-chip { flex: none; min-height: 40px; padding: 0 16px; border: 1px solid var(--borda-forte); border-radius: 999px; background: var(--superficie-2); color: var(--suave); font-size: 12.5px; font-weight: 750; cursor: pointer; }
+.opc-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 2px; }
+.opc-chip { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid var(--borda-forte); border-radius: 10px; background: var(--superficie-2); color: var(--suave); font-size: 12px; font-weight: 700; cursor: pointer; }
+.opc-chip:hover { color: var(--texto); border-color: var(--marca); }
+.opc-chip.ativo { background: var(--texto); border-color: var(--texto); color: var(--fundo); }
+.legenda { margin: 0; color: var(--suave); font-size: 12px; line-height: 1.45; word-break: break-word; }
 .opc-chip:hover { color: var(--texto); border-color: var(--marca); }
 .opc-chip.ativo { background: var(--marca); border-color: var(--marca); color: #12082b; }
-.opcao-grupo { display: flex; flex-direction: column; gap: 7px; scroll-margin-top: 60px; }
+.opcao-grupo { display: none; flex-direction: column; gap: 12px; }
+.opcao-grupo.ativo { display: flex; }
 .divisor { height: 1px; background: var(--borda); margin: 2px 0; }
-
-/* barra de salvar (Opções) */
-.savebar { position: sticky; bottom: 10px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 2px; padding: 12px 14px; border: 1px solid var(--borda-forte); border-radius: 18px; background: rgba(28,31,38,.92); backdrop-filter: blur(10px); box-shadow: 0 10px 34px rgba(0,0,0,.4); }
-.savebar span { color: var(--suave); font-size: 12px; line-height: 1.45; }
 
 /* estados vazios: estrutura, não mural de texto */
 .vazio { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 13px 14px; border: 1px dashed var(--borda-forte); border-radius: 14px; color: var(--suave); font-size: 13px; }
 .vazio::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 999px; background: var(--marca-suave); border: 2px solid var(--marca); opacity: .85; }
 
 /* flash quando uma ação rápida leva a uma seção */
-@keyframes destaqueFlash { 0%, 100% { box-shadow: 0 0 0 0 rgba(160,107,255,0); } 35% { box-shadow: 0 0 0 6px rgba(160,107,255,.45); } }
-.opcao-grupo.destaque .cartao { animation: destaqueFlash .55s ease-in-out 3; border-color: var(--marca); }
 
 @media (max-width: 980px) {
   .rapidas { grid-template-columns: 1fr; }
@@ -285,4 +279,4 @@ nav .nav-titulo:not(:first-child) { margin-top: 16px; }
   .aviso-caiu-acoes { grid-column: 1 / -1; flex-direction: row; }
   .aviso-caiu .prim, .aviso-caiu .sec { flex: 1; }
 }
-@media (prefers-reduced-motion: reduce) { .aviso-caiu { animation: none; } .opcao-grupo.destaque .cartao { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .aviso-caiu { animation: none; } }

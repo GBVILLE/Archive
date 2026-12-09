@@ -162,25 +162,19 @@ $('btNuvemMontar').onclick = async () => {
 $('btNuvemDesmontar').onclick = async () => { const r = await chamar($('btNuvemDesmontar'), 'nuvemDesmontar'); if (r) { toast('Nuvem desmontada.'); nuvemInfo(); } };
 
 // ---------- ações rápidas e seções das Opções ----------
+function mostrarSecaoOpcoes(alvo) {
+  const id = alvo || 'sec-geral';
+  document.querySelectorAll('.opc-chip').forEach((x) => { const on = x.dataset.alvo === id; x.classList.toggle('ativo', on); if (on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+  document.querySelectorAll('.opcao-grupo').forEach((g) => g.classList.toggle('ativo', g.id === id));
+}
 function irPara(tela, alvo) {
   document.querySelectorAll('.nav').forEach((x) => { x.classList.toggle('ativo', x.dataset.tela === tela); if (x.dataset.tela === tela) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
   telaAtual = tela;
-  if (tela === 'opcoes') carregarOpcoes();
+  if (tela === 'opcoes') { carregarOpcoes(); mostrarSecaoOpcoes(alvo); }
   if (estado) render(estado);
-  if (alvo) {
-    const el = document.getElementById(alvo);
-    if (!el) return;
-    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    el.classList.add('destaque');
-    setTimeout(() => el.classList.remove('destaque'), 1800);
-  }
 }
 document.querySelectorAll('.rapida').forEach((b) => b.addEventListener('click', () => { const [tela, alvo] = String(b.dataset.ir || '').split(':'); irPara(tela, alvo); }));
-document.querySelectorAll('.opc-chip').forEach((c) => c.addEventListener('click', () => {
-  document.querySelectorAll('.opc-chip').forEach((x) => { x.classList.toggle('ativo', x === c); if (x === c) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
-  const el = document.getElementById(c.dataset.alvo);
-  if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-}));
+document.querySelectorAll('.opc-chip').forEach((c) => c.addEventListener('click', () => mostrarSecaoOpcoes(c.dataset.alvo)));
 $('btRemontar').onclick = async () => { toast('Remontando a unidade...'); if (await chamar($('btRemontar'), 'montar', $('letra').value || 'G')) toast('Unidade montada! Abra o Explorador de Arquivos.'); };
 $('btIgnorarCaiu').onclick = () => { caiuEscondido = true; if (estado) render(estado); };
 
@@ -261,6 +255,7 @@ $('btDesmontar').onclick = () => chamar($('btDesmontar'), 'desmontar');
 $('letra').addEventListener('focus', () => api.letras());
 
 async function carregarOpcoes() {
+  mostrarSecaoOpcoes('sec-geral');
   nuvemInfo();
   const o = await chamar(null, 'opcoes');
   trabalhoInfo();
@@ -279,9 +274,10 @@ $('btSalvarToken').onclick = async () => {
 };
 $('btVerificarAtualizacao').onclick = async () => { await api.verificarAtualizacao(); };
 $('btCriarTokenGh').onclick = () => api.abrirTokenGh();
-$('btSalvarOpc').onclick = async () => {
-  if (await chamar($('btSalvarOpc'), 'salvarOpcoes', { autoMount: $('optAutoMount').checked, autoStart: $('optAutoStart').checked, cacheSizeGB: Number($('optCache').value), montaRede: $('optMontaRede').checked, autoRemount: $('optRemontar').checked, miniaturas: $('optMiniaturas').checked })) toast('Opções salvas.');
-};
+async function salvarOpcoes() {
+  return chamar(null, 'salvarOpcoes', { autoMount: $('optAutoMount').checked, autoStart: $('optAutoStart').checked, cacheSizeGB: Number($('optCache').value), montaRede: $('optMontaRede').checked, autoRemount: $('optRemontar').checked, miniaturas: $('optMiniaturas').checked });
+}
+['optAutoMount','optAutoStart','optCache','optMiniaturas','optMontaRede','optRemontar'].forEach((id) => $(id).addEventListener('change', async () => { if (await salvarOpcoes()) toast('Opções salvas.'); }));
 $('btBackup').onclick = async () => { if (await chamar($('btBackup'), 'backup')) toast('Índice salvo no canal.'); };
 $('btCriarPastasPadrao').onclick = async () => {
   const r = await chamar($('btCriarPastasPadrao'), 'criarPastasPadrao');
