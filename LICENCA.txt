@@ -1,23 +1,14 @@
-GBVILLE | Archive 📂 — Licença de uso
-Copyright (c) 2026 Xerife Tech — Xerife TeleDisco
-Copyright (c) 2026 GUSTAVO “GB” BASTOS — modificações e GBVILLE | Archive
+GBVILLE | Archive 📂 — Licença
 
-Uso pessoal e PRIVADO, nesta máquina e na sua conta do Telegram.
+Distribuído sob a licença MIT. Ver o arquivo LICENSE.
 
-É permitido: usar, estudar e modificar o código para o seu próprio uso.
-Não é permitido: vender, cobrar, redistribuir (modificado ou não) ou publicar
-este software, completo ou em partes, sem autorização expressa dos titulares
-dos direitos indicados acima.
+Copyrights:
+- Xerife Tech — Xerife TeleDisco
+- GUSTAVO “GB” BASTOS — modificações e GBVILLE | Archive 📂
 
-O programa é fornecido "como está", sem garantias de qualquer tipo. Os
-titulares indicados não se responsabilizam por danos ou perda de dados.
-Mantenha cópia do que for insubstituível em mais de um lugar.
+Componentes de terceiros mantêm as próprias licenças:
+- rclone — MIT (vendor/LICENSE-rclone.txt)
+- WinFsp — GPLv3 com exceção FLOSS (vendor/LICENSE-winfsp.txt)
+- GramJS — MIT · Electron — MIT
 
-O GBVILLE | Archive 📂 não é afiliado ao Telegram. Os arquivos ficam na conta
-do próprio usuário, que é responsável pelo que guarda e por seguir os termos
-do Telegram.
-
-Componentes de terceiros (com as próprias licenças, mantidas nos arquivos):
-  • rclone — MIT (vendor/LICENSE-rclone.txt)
-  • WinFsp — GPLv3 com exceção FLOSS (vendor/LICENSE-winfsp.txt)
-  • GramJS — MIT · Electron — MIT
+O GBVILLE | Archive 📂 não é afiliado ao Telegram.

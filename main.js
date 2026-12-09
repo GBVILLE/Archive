@@ -263,12 +263,7 @@ app.whenReady().then(async () => {
 });
 
 async function verificarAtualizacao({ silencioso } = {}) {
-  if (!config.ghToken) {
-    if (!silencioso && win) {
-      dialog.showMessageBox(win, { type: 'info', title: 'Atualizações', message: 'Configure o token do GitHub em Opções → Atualizações automáticas.', buttons: ['OK'] });
-    }
-    return { configurado: false };
-  }
+  // Repositório público: atualização funciona sem token; ghToken opcional só para rate limit.
   try {
     const r = await checarAtualizacao(config.ghToken, app.getVersion());
     if (!r.atualizacao) {

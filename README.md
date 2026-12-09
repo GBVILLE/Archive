@@ -6,14 +6,26 @@
 
 <p align="center"><b>Feito por GUSTAVO “GB” BASTOS</b> · desenvolvimento assistido por Arena.ai</p>
 
-<p align="center">Telegram vira uma unidade de disco <b>G:</b> no Windows, com tudo guardado num canal privado da sua própria conta. Uso pessoal · repositório privado · chave própria: <b>nada de terceiros embutido no app</b>.</p>
+<p align="center">Telegram vira uma unidade de disco <b>G:</b> no Windows, com tudo guardado num canal privado da sua própria conta. Código aberto (MIT) · chave própria: <b>nada de terceiros embutido no app</b>. Cada pessoa que instalar usa a própria conta do Telegram.</p>
 
-## ⬇ Baixar (só você vê — repositório privado)
+## ⬇ Baixar
 
+No navegador:
 1. Abra https://github.com/GBVILLE/Archive/releases/latest
-2. Em **Assets**, clique em `GBVILLE-Archive-<versão>-instalador.exe` (instala e **se atualiza sozinho**) ou `GBVILLE-Archive-<versão>-portatil.exe` (roda sem instalar).
+2. Em **Assets**, baixe `GBVILLE-Archive-<versão>-instalador.exe` (instala e **se atualiza sozinho**) ou `GBVILLE-Archive-<versão>-portatil.exe` (roda sem instalar).
 
-Sem release ainda? Aba **Actions** → último build verde → **Artifacts** → `gbville-archive`.
+No PowerShell (Windows):
+```powershell
+irm https://raw.githubusercontent.com/GBVILLE/Archive/main/instalar.ps1 | iex
+```
+O script baixa o instalador mais recente, confere o SHA-256 publicado nas notas da release e instala. Não pede senha.
+
+## O que há de novo na 1.5.0
+
+- **Código aberto (MIT)** e repositório **público**: qualquer pessoa pode baixar e ver o código; cada instalação usa o **próprio Telegram** (como o WhatsApp: mesmo app, login de cada um).
+- **Download via terminal**: `irm https://raw.githubusercontent.com/GBVILLE/Archive/main/instalar.ps1 | iex`
+- **Interface refeita**: tema neutro/profissional, menos gradiente roxo, controles mais densos, Opções em seções (uma por vez), sem barra flutuante de salvar (salva sozinho), sem anotações no meio da tela.
+- **Atualização automática sem token** (repo público). Token fine-grained é opcional só para limite maior da API.
 
 ## O que há de novo na 1.4.2
 
@@ -46,7 +58,18 @@ Sem release ainda? Aba **Actions** → último build verde → **Artifacts** →
 - **Arte e nome próprios** (logos em `assets/gb.svg` e `assets/archive.svg`).
 - **Unidade G:** (antes era T:).
 - **Build auditável**: o executável é gerado pelo GitHub Actions a cada push, com **SHA-256 publicado** nos logs, nos artifacts e nas releases. Você confere o hash antes de rodar.
-- **Atualização automática**: o app confere o repositório privado ao abrir e instala sozinho a versão nova (precisa do seu token de leitura, veja **Opções → Atualizações automáticas** dentro do app).
+- **Atualização automática**: o app confere a release pública ao abrir e instala sozinho a versão nova. Sem token por padrão; token fine-grained é opcional só para limite maior da API do GitHub.
+
+## Uso com família / outras contas Windows
+
+Funciona como o WhatsApp: **o app é o mesmo; o login é de cada um**.
+
+1. Instale em cada PC ou em cada conta Windows que for usar.
+2. Cada pessoa entra com o **próprio Telegram**.
+3. Cada pessoa cria a própria chave em [my.telegram.org](https://my.telegram.org) (grátis, 1 minuto).
+4. Cada instalação cria o seu próprio canal privado; nada é compartilhado automaticamente entre vocês.
+
+Isso **não** cria um Archive compartilhado. Para uma pasta compartilhada de verdade, use **Opções → Outra nuvem** com um Google Drive/Nextcloud compartilhado.
 
 ## Como funciona (resumo)
 
@@ -76,7 +99,7 @@ Não é afiliado ao Telegram. O uso fica sujeito aos Termos do Telegram. Mantenh
 No PowerShell (terminal, não editor):
 
 ```powershell
-Get-FileHash "C:\caminho\GBVILLE-Archive-1.2.0-instalador.exe" -Algorithm SHA256
+Get-FileHash "C:\caminho\GBVILLE-Archive-<versão>-instalador.exe" -Algorithm SHA256
 ```
 
 Compare com o hash publicado na página da release (e impresso no log do build, passo "Hashes").
@@ -107,7 +130,7 @@ npm install
 | `src/webdav.js` | servidor WebDAV local que a unidade usa |
 | `src/mount.js` | montagem com rclone + WinFsp (ou `net use`) |
 | `src/index-store.js` | índice de pastas e arquivos |
-| `src/atualizador.js` | atualização automática via releases privadas |
+| `src/atualizador.js` | atualização automática via releases públicas |
 | `.github/workflows/build.yml` | build do Windows + SHA-256 + release em tags `v*` |
 
 ## Segurança e privacidade
@@ -116,18 +139,17 @@ npm install
 - Sessão cifrada pelo Windows (DPAPI, via `safeStorage`). Perdeu o PC? Encerre a sessão no celular em Configurações › Dispositivos.
 - Sem telemetria. O app só fala com o Telegram e com o loopback do seu PC.
 - Seu `api_hash` fica cifrado em `dados/config.json`; nunca é commitado nem vai em logs.
-- Token das atualizações (opcional) fica cifrado da mesma forma, com apenas `Contents: Read-only` no repositório.
+- Token das atualizações é opcional (só para rate limit maior). Fica cifrado no PC, nunca no repositório.
 
 ## Licença
 
-Uso pessoal e privado. Não vender, não redistribuir. Avisos de copyright do código original e das modificações: [LICENCA.txt](LICENCA.txt).
+MIT — veja [LICENSE](LICENSE). Avisos e componentes de terceiros: [LICENCA.txt](LICENCA.txt).
 
 Usa: Electron (MIT), GramJS (MIT), rclone (MIT), WinFsp (GPLv3 com exceção FLOSS).
 
 ## Instalação via PowerShell
 
-Repositório privado — a instalação precisa de um token **fine-grained** do SEU GitHub
-(*Repository access: GBVILLE/Archive* · *Permissions → Contents: Read-only*).
+Repositório público — não precisa de token.
 
 Rodado direto no PowerShell (Windows 10/11), ele busca a versão mais recente, confere o SHA-256 publicado e instala silenciosamente:
 
