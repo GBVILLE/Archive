@@ -17,10 +17,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Baixar binario do Electron
-        run: node node_modules/electron/install.js
-      - name: Testes
-        run: npm test
+      - name: Testes rapidos (test-drive precisa de WinFsp + rclone; roda so no job de release)
+        run: npm run test:fast
 
   windows:
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
