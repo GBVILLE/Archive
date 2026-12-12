@@ -17,6 +17,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Baixar binario do Electron
+        run: node node_modules/electron/install.js
       - name: Testes
         run: npm test
 
