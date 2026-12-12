@@ -8,8 +8,22 @@ on:
   workflow_dispatch:
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Testes
+        run: npm test
+
   windows:
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
+    needs: check
     steps:
       - uses: actions/checkout@v4
 
@@ -69,8 +83,3 @@ jobs:
           gh release create $tag dist\*.exe --title "GBVILLE | Archive 📂 $tag" --notes $notes 2>$null
           if ($LASTEXITCODE -ne 0) { gh release upload $tag dist\*.exe --clobber }
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gbville-archive
-          path: dist/*.exe
-          if-no-files-found: error
